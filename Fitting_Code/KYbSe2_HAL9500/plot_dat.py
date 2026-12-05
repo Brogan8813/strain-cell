@@ -23,7 +23,7 @@ if "ipykernel" in sys.modules:          # Interactive Window: separate zoomable 
 
 # ---- CONFIG: used when run with no arguments. Edit here.
 NORM_FIELD = "none"   # x axis: "none" = Field (G) | "ratio" = B/B0 | "shift" = (B-B0)/B0 in %
-                      # B0 = applied field from the matching .root header; use when overlaying different fields
+                        # B0 = applied field from the matching .root header; use when overlaying different fields
 DATA = r"C:\Users\TBrogan\strain-cell\Fitting_Code"
 RUNS = [1766, 1767, 1768, 1769]
 INTERACTIVE_ARGS = [rf"{DATA}\{r}.dat" for r in RUNS] + [
@@ -45,13 +45,13 @@ def resolve(fname):
         return p
     folder = p.parent if p.parent.exists() else Path(".")
     hits = sorted(q for q in folder.iterdir() if q.is_file() and p.stem in q.name
-                  and q.suffix.lower() in (".dat", ".txt", ".csv", ".asc"))
+                    and q.suffix.lower() in (".dat", ".txt", ".csv", ".asc"))
     if len(hits) == 1:
         print(f"{p.name} not found, using {hits[0].name}")
         return hits[0]
     dats = sorted(q.name for q in folder.iterdir() if q.suffix.lower() in (".dat", ".txt", ".csv"))
     raise SystemExit(f"{p} not found. Candidates with '{p.stem}': {[h.name for h in hits]}\n"
-                     f"Data files in {folder}: {dats}")
+                        f"Data files in {folder}: {dats}")
 
 
 def read_dat(fname):
@@ -148,7 +148,7 @@ def col(spec, names):
     if re.fullmatch(r"\d+", spec):
         return int(spec)
     hits = [i for i, n in enumerate(names) if spec.lower() == n.lower()] or \
-           [i for i, n in enumerate(names) if spec.lower() in n.lower()]
+            [i for i, n in enumerate(names) if spec.lower() in n.lower()]
     if not hits:
         raise SystemExit(f"column '{spec}' not found in {names}")
     return hits[0]
@@ -162,13 +162,13 @@ def main():
     p.add_argument("--yerr", nargs="+", help="error column(s), one per y")
     p.add_argument("--xlim", type=float, nargs=2, help="in Gauss")
     p.add_argument("--xunit", default="auto", choices=["auto", "MHz", "G", "T", "mT"],
-                   help="unit of x in the file (converted to Gauss)")
+                    help="unit of x in the file (converted to Gauss)")
     p.add_argument("--logy", action="store_true")
     p.add_argument("--list", action="store_true")
     p.add_argument("--exclude", default="theo|fit|model|calc", help="regex: ignore matching columns")
     p.add_argument("--no-temp", action="store_true", help="don't look up T in the matching .root file")
     p.add_argument("--norm-field", choices=["none", "ratio", "shift"], default="none",
-                   help="x axis: Field (G), B/B0, or (B-B0)/B0 in %% (B0 = applied field from .root header)")
+                    help="x axis: Field (G), B/B0, or (B-B0)/B0 in %% (B0 = applied field from .root header)")
     p.add_argument("-o", "--out", default="dat_plot.png")
     a = p.parse_args(INTERACTIVE_ARGS if ("ipykernel" in sys.modules or len(sys.argv) == 1) else None)
 
@@ -190,14 +190,14 @@ def main():
             iy = [col(s, names) for s in a.y]
         else:
             iy = [i for i, n in enumerate(names)
-                  if i not in xcols and not re.search(r"err|sigma|^d", n, re.I)
-                  and not (a.exclude and re.search(a.exclude, n, re.I))]
+                    if i not in xcols and not re.search(r"err|sigma|^d", n, re.I)
+                    and not (a.exclude and re.search(a.exclude, n, re.I))]
             skipped = [n for n in names if a.exclude and re.search(a.exclude, n, re.I)]
             if skipped:
                 print(f"{Path(fname).name}: ignoring {skipped}")
             elif re.fullmatch(r"col\d+", names[0]):
                 print(f"{Path(fname).name}: no column names in header -> cannot identify theory "
-                      f"columns automatically; use --y to choose (run --list)")
+                        f"columns automatically; use --y to choose (run --list)")
         ie = [col(s, names) for s in a.yerr] if a.yerr else [None] * len(iy)
         base, B0 = run_label(fname, a.no_temp and a.norm_field == "none")
         if a.norm_field != "none" and not B0:
@@ -207,7 +207,7 @@ def main():
             m = np.isfinite(data[:, jx]) & np.isfinite(data[:, j])
             x, unit = to_gauss(data[m, jx], names[jx], a.xunit, fname)
             print(f"{Path(fname).name}: y='{names[j]}' vs x='{names[jx]}' ({unit} -> G), "
-                  f"{m.sum()} points, {x.min():.6g}-{x.max():.6g} G")
+                    f"{m.sum()} points, {x.min():.6g}-{x.max():.6g} G")
             if a.xlim:                                         # --xlim is in Gauss
                 m[m] &= (x >= a.xlim[0]) & (x <= a.xlim[1])
                 x, _ = to_gauss(data[m, jx], names[jx], unit)

@@ -1,0 +1,233 @@
+KYbSe2, 0.60 K, 6.5 T, strong-link
+
+##################################################################
+FITPARAMETER
+#       No Name        Value       Step       Pos_Error  Boundaries
+
+# Single histogram parameters for all detectors F1-F8
+        1 Asym_F1     0.3559    0.0094      none        0       0.45    
+        2 Norm_F1     67.303    0.027       none        
+        3 Bgr_F1      0.0675    0.0044      none        
+#
+        4 Asym_F2     0.430     0.011       none        0       0.45    
+        5 Norm_F2     62.533    0.026       none        
+        6 Bgr_F2      0.0652    0.0043      none        
+#
+        7 Asym_F3     0.408     0.012       none        0       0.45    
+        8 Norm_F3     67.032    0.028       none        
+        9 Bgr_F3      0.0608    0.0045      none        
+#
+       10 Asym_F4     0.396     0.010       none        0       0.45    
+       11 Norm_F4     72.359    0.028       none        
+       12 Bgr_F4      0.0493    0.0046      none        
+#
+       13 Asym_F5     0.3614    0.0091      none        0       0.45    
+       14 Norm_F5     71.139    0.029       none        
+       15 Bgr_F5      0.0558    0.0047      none        
+#
+       16 Asym_F6     0.3226    0.0086      none        0       0.45    
+       17 Norm_F6     67.050    0.027       none        
+       18 Bgr_F6      0.0682    0.0045      none        
+#
+       19 Asym_F7     0.3067    0.0082      none        0       0.45    
+       20 Norm_F7     66.609    0.027       none        
+       21 Bgr_F7      0.0631    0.0044      none        
+#
+       22 Asym_F8     0.3309    0.0085      none        0       0.45    
+       23 Norm_F8     67.698    0.027       none        
+       24 Bgr_F8      0.0520    0.0044      none        
+
+# Three-component TF fit
+       25 field1      67511.0   21.9        none        
+       26 lambda1     34.5      1.4         none        
+
+       27 field2      66142.9   16.4        none        
+       28 lambda2     21.0      1.2         none        
+
+       29 field3      65008.30  0.11        none        
+       30 lambda3     0.878     0.011       none        
+
+       31 frac1       0.472     0.015       none        0       1       
+       32 frac2       0.263     0.013       none        0       1       
+
+# phases of each component on each detector
+       33 phase1_F1   -183.2    5.1         none        
+       34 phase2_F1   -149.4    5.2         none        
+       35 phase3_F1   -85.02    0.82        none        
+
+       36 phase1_F2   128.6     4.6         none        
+       37 phase2_F2   -221.3    5.1         none        
+       38 phase3_F2   -158.10   0.71        none        
+
+       39 phase1_F3   93.6      4.5         none        
+       40 phase2_F3   -253.3    4.7         none        
+       41 phase3_F3   -190.84   0.73        none        
+
+       42 phase1_F4   4.3       4.5         none        
+       43 phase2_F4   17.0      4.7         none        
+       44 phase3_F4   -275.45   0.72        none        
+
+       45 phase1_F5   10.1      4.5         none        
+       46 phase2_F5   -332.7    5.2         none        
+       47 phase3_F5   -274.73   0.78        none        
+
+       48 phase1_F6   -35.7     5.4         none        
+       49 phase2_F6   337.3     5.3         none        
+       50 phase3_F6   -323.11   0.89        none        
+
+       51 phase1_F7   -111.4    5.0         none        
+       52 phase2_F7   283.6     4.9         none        
+       53 phase3_F7   -13.73    0.98        none        
+
+       54 phase1_F8   223.7     5.1         none        
+       55 phase2_F8   -111.2    5.2         none        
+       56 phase3_F8   -52.99    0.88        none        
+
+#####################################################################
+THEORY
+asymmetry   fun1
+simplExpo     26          (rate)
+TFieldCos   map2  fun4       (phase frequency)
++
+asymmetry   fun2
+simplExpo     28          (rate)
+TFieldCos   map3  fun5       (phase frequency)
++
+asymmetry   fun3
+simplExpo     30          (rate)
+TFieldCos   map4  fun6       (phase frequency)
+
+# mappings: detector-specific asymmetry and phases
+# map1        map2        map3		map4
+# Asym_F*     phase1_F*   phase2_F*	phase3_F*
+
+#####################################################################
+GLOBAL
+fittype         0         (single histogram fit)
+fit             0.01    8      
+packing         2
+ HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map             1   33   34   35    0    0    0    0    0    0
+#####################################################################
+FUNCTIONS
+# amplitudes of each component
+fun1 = par31 * map1
+fun2 = par32 * map1
+fun3 = (1 - par31 - par32) * map1
+# field of each component
+fun4 = gamma_mu * par25
+fun5 = gamma_mu * par27
+fun6 = gamma_mu * par29
+
+#####################################################################
+#F1
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map             1   33   34   35    0    0    0    0    0    0
+norm            2
+backgr.fit      3
+
+forward         2 
+data            20063   409190  
+t0              20042.0 
+#--------------------------------------------------------------------
+#F2
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map             4   36   37   38    0    0    0    0    0    0
+norm            5
+backgr.fit      6
+
+forward         3 
+data            20053   409190  
+t0              20032.0 
+#--------------------------------------------------------------------
+#F3
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map             7   39   40   41    0    0    0    0    0    0
+norm            8
+backgr.fit      9
+
+forward         4 
+data            20030   409190  
+t0              20010.0 
+#--------------------------------------------------------------------
+#F4
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map            10   42   43   44    0    0    0    0    0    0
+norm            11
+backgr.fit      12
+
+forward         5 
+data            20034   409190  
+t0              20013.0 
+#--------------------------------------------------------------------
+#F5
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map            13   45   46   47    0    0    0    0    0    0
+norm            14
+backgr.fit      15
+
+forward         6 
+data            20047   409190  
+t0              20029.0 
+#--------------------------------------------------------------------
+#F6
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map            16   48   49   50    0    0    0    0    0    0
+norm            17
+backgr.fit      18
+
+forward         7 
+data            20038   409190  
+t0              20018.0 
+#--------------------------------------------------------------------
+#F7
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map            19   51   52   53    0    0    0    0    0    0
+norm            20
+backgr.fit      21
+
+forward         8 
+data            20040   409190  
+t0              20020.0 
+#--------------------------------------------------------------------
+#F8
+RUN /psi.ch/group/lmu/public/data/hal/his/2026/tdc_hifi_2026_01768 HAL-9500 PSI PSI-MDU   (name beamline institute data-file-format)
+map            22   54   55   56    0    0    0    0    0    0
+norm            23
+backgr.fit      24
+
+forward         9 
+data            20029   409190  
+t0              20008.0 
+#--------------------------------------------------------------------
+
+#####################################################################
+COMMANDS
+CUDA
+SCALE_N0_BKG FALSE
+STRATEGY=2
+PRINT_LEVEL 2
+MAX_LIKELIHOOD
+MINIMIZE
+SAVE
+
+#####################################################################
+FOURIER
+units            Gauss   # units either 'Gauss', 'Tesla', 'MHz', or 'Mc/s'
+fourier_power    16
+apodization      NONE  # NONE, WEAK, MEDIUM, STRONG
+plot             POWER   # REAL, IMAG, REAL_AND_IMAG, POWER, PHASE, PHASE_OPT_REAL
+dc-corrected     true
+range            58000    75000
+
+#####################################################################
+PLOT 0   (single histo plot)
+lifetimecorrection
+runs    1 2 3 4 5 6 7 8
+#runs     1
+range    0.001   0.5
+view_packing   1
+
+###############################################################
+STATISTIC --- 2026-12-05 19:45:00
+  maxLH = 1359220.6, NDF = 1309024, maxLH/NDF = 1.038347
