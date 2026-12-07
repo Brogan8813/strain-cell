@@ -1,0 +1,2 @@
+IN=MusrRoot OUT=MusrRoot AREA=HAL 
+ command=mkdir /tmp/_yPS2;cp /psi.ch/group/lmu/public/data/hal/his/2026/deltat_tdc_hifi_2026_1777.root   /psi.ch/group/lmu/public/data/hal/his/2026/deltat_tdc_hifi_2026_1778.root   /psi.ch/group/lmu/public/data/hal/his/2026/deltat_tdc_hifi_2026_1779.root   /psi.ch/group/lmu/public/data/hal/his/2026/deltat_tdc_hifi_2026_1780.root   /tmp/_yPS2/ > /tmp/_yPS2/out.txt
