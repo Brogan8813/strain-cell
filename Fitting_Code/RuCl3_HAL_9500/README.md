@@ -3,25 +3,182 @@
 Plain scripts, the `hal9500/` package they share, and one config file, `config.toml`.
 Requirements: Python ≥ 3.11 with numpy, scipy, matplotlib, uproot, iminuit (and pytest for the tests).
 
-| script | does |
+Every command below is typed into a PowerShell terminal **in this folder**. Replace `2001` etc. with
+real run numbers. A run number is looked up with `[data] pattern` in `[data] dir` (both in
+`config.toml`); a full path to a `.root` file also works.
+
+## 0. Setup (once per terminal)
+
+Go to the folder and activate the project's Python environment:
+
+```powershell
+cd C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500
+C:\Users\TBrogan\strain-cell\.strain\Scripts\Activate.ps1
+```
+
+Install the packages (only needed once; iminuit and pytest are already in `.strain`):
+
+```powershell
+python -m pip install numpy scipy matplotlib uproot iminuit pytest
+```
+
+Check everything works (synthetic-data tests, ~1 min, should end with `15 passed`):
+
+```powershell
+python -m pytest tests -q
+```
+
+## 1. Plan: before the beamtime
+
+1. **Point the config at the data.** Open `config.toml` and set `[data] dir` to the folder the
+   `.root` files will appear in, e.g. `dir = "D:/HAL9500/2027"`.
+2. **Try the whole chain on the KYbSe2 data already here** (same instrument and DAQ). The first run
+   self-calibrates its phases because none are stored yet. The default model (Ag + one Gaussian line)
+   is meant for RuCl3, so this checks that the commands work, not the KYbSe2 physics:
+
+   ```powershell
+   python inspect_root.py 1768 --data-dir ..\KYbSe2_HAL_9500 --edges
+   python quicklook.py 1768 --data-dir ..\KYbSe2_HAL_9500
+   ```
+
+3. **Decide the model.** Edit `[model]` in `config.toml`: one `[[model.component]]` block per line
+   (Ag + the RuCl3 line(s)), with `shape = "exp"` or `"gauss"`. Use `"auto"` start values for a first
+   look, then numbers once you know the lines.
+
+## 2. Plan: start of the beamtime (first RuCl3 run)
+
+1. **Check the file layout** matches what this code expects (structure printed, MV veto marked junk,
+   8 counters F1–F8, header t0 vs rising edge):
+
+   ```powershell
+   python inspect_root.py 2001 --edges
+   ```
+
+   Compare several runs at once (one line each: T, B0, t0's, title):
+
+   ```powershell
+   python inspect_root.py 2001 2002 2003 2004
+   ```
+
+2. **Choose t0.** If you use t0 values other than the header ones, put them in `[detectors.t0]`
+   (`F1 = 20042.0`, ...) **before** step 3. Phases depend on t0.
+
+## 3. Plan: at each new field (6, 7, 8, 9 T ...)
+
+1. **Take a reference run** at that field, ideally paramagnetic (high T, e.g. 20 K), where the lines
+   are narrow and well separated.
+2. **Fit and store the detector phases** for that field (writes `[phases."<field>"]` into `config.toml`):
+
+   ```powershell
+   python fit_phases.py 2010 --write
+   ```
+
+   Look at the printed table: phases with errors of about 1° or less, per-counter A_i similar, χ²/ndf ≈ 1.
+   Runs at that field (within `match_tol_T`) then use these phases automatically. Without stored
+   phases a run is SELF-CALIBRATED, which is slower, and the figure says so.
+
+## 4. Plan: during the beamtime
+
+1. **Quick look at a run** (one PNG in `results/quicklook_2011.png`, ~5–8 s):
+
+   ```powershell
+   python quicklook.py 2011
+   ```
+
+   or with the wrapper:
+
+   ```powershell
+   .\quicklook 2011
+   ```
+
+   Options: `--minos` (MINOS errors), `--rrf 1219.9` (RRF frequency in MHz), `--out my.png`.
+   Check: χ²/ndf ≈ 1, no `AT LIMIT`, residuals flat, fit FFT on top of data FFT.
+   If not, change `[model]` (shapes, number of lines, start values) and run it again.
+
+2. **Leave the batch fitter watching the data folder.** It fits every new run once the file has stopped
+   changing, adds or replaces its row in `results/fits.csv`, and redraws `results/trends.png`
+   (K, λ/σ and fractions vs T, grouped by field). Stop it with Ctrl-C:
+
+   ```powershell
+   python batch.py --watch --interval 60
+   ```
+
+3. **Or fit a list of runs** (already-fitted runs are skipped unless `--refit`; `--no-png` is faster):
+
+   ```powershell
+   python batch.py --runs 2011-2020,2025
+   python batch.py --runs 2011-2020 --refit
+   ```
+
+   After changing the model, write to a new CSV (the columns change) by changing `[data] csv`.
+
+## 5. Plan: after the beamtime
+
+1. **Refit everything** with the final model and phases:
+
+   ```powershell
+   python batch.py --runs 2001-2100 --refit
+   ```
+
+2. **Global fits**: share parameters that the sample and setup fix (e.g. fractions at one field, the
+   Ag rate), and keep K and rates per run. The printed p-value says whether sharing is justified
+   (p ≳ 0.05: fine):
+
+   ```powershell
+   python globalfit.py 2011-2020 --share frac_s1,lambda_Ag
+   ```
+
+   Output: `results/global_2011-2020.csv` and `.png`. Don't share `A` across fields: the timing
+   resolution loss depends on frequency.
+
+3. **Cross-check one run against musrfit** (section 7).
+
+## 6. All commands
+
+| command | does |
 |---|---|
-| `inspect_root.py RUN [--edges]` | prints the file's structure and parsed header; several runs → one table; `--edges` compares header t0 with the rising edge |
-| `fit_phases.py RUN --write` | detector phases from a reference run, stored per field in the config |
-| `quicklook.py RUN` (or `quicklook RUN`) | RRF asymmetry, FFT vs B − B0 with Ag marked, fit, residuals: one PNG (~5–8 s) |
-| `batch.py --runs 2001-2010` / `--watch` | fits runs, upserts `results/fits.csv`, redraws `results/trends.png` (K, λ/σ, f vs T by field) |
-| `globalfit.py RUNS --share frac_s1` | joint fit with shared parameters, plus a χ² test of whether sharing is justified |
-| `make_msr.py RUN` / `--compare fitted.msr` | the equivalent musrfit file, then a side-by-side comparison |
-| `python -m pytest tests -q` | synthetic-data validation (~45 s) |
+| `python inspect_root.py RUN [--edges]` | file structure and parsed header; several runs → one table |
+| `python fit_phases.py RUN --write` | detector phases from a reference run, stored per field |
+| `python quicklook.py RUN` | RRF asymmetry, FFT vs B − B0 with Ag marked, fit, residuals: one PNG |
+| `python batch.py --runs 2001-2010` | fit a run list, CSV + trend plots |
+| `python batch.py --watch` | fit new runs as they appear |
+| `python globalfit.py RUNS --share NAMES` | joint fit with shared parameters + χ² test of sharing |
+| `python make_msr.py RUN` | write the equivalent musrfit `.msr` |
+| `python make_msr.py RUN --compare FILE.msr` | compare musrfit's result with ours |
+| `python -m pytest tests -q` | synthetic-data validation |
 
-RUN is a run number (matched with `[data] pattern` in `[data] dir`) or a path to a .root file.
+All scripts take `--config other.toml` (default `config.toml`) and `--data-dir FOLDER` (overrides
+`[data] dir`). `python SCRIPT.py --help` prints the details.
 
-## Beamtime workflow
+## 7. Cross-check of one run against musrfit
 
-1. `python inspect_root.py <first RuCl3 file> --edges`: check the layout matches what this code expects
-   (below), and choose t0 (`[detectors.t0]`).
-2. At each field, `python fit_phases.py <reference run> --write`. Use a paramagnetic (high-T) run.
-3. `python quicklook.py RUN` on a few runs; adjust the model and start values in `[model]`.
-4. `python batch.py --watch` during the beamtime; later `globalfit.py` for shared parameters.
+1. Write the `.msr` (single-histogram fit of F1–F8 with the same t0, fit window, background bins, lines
+   and parameters as ours, starting at our result, MAX_LIKELIHOOD). It goes to `results/2011_crosscheck.msr`:
+
+   ```powershell
+   python make_msr.py 2011
+   ```
+
+2. Copy it to the folder with the `.root` file (or add that folder as a `<data_path>` in
+   `musrfit_startup.xml`), and run musrfit there. First check it loads and prints maxLH at our
+   parameters, then fit, then look:
+
+   ```bash
+   musrfit -c 2011_crosscheck.msr
+   musrfit 2011_crosscheck.msr
+   musrview 2011_crosscheck.msr
+   ```
+
+3. Compare (both results, differences in σ):
+
+   ```powershell
+   python make_msr.py 2011 --compare results\2011_crosscheck.msr
+   ```
+
+   Same data and same model, so expect |diff| ≲ 1σ. Larger means a different t0, window, background
+   or phase, not statistics. If musrfit has trouble, regenerate with `--packing 2` or `--chi2`.
+   Not yet tested against musrfit itself: if `musrfit -c` cannot find the data, check the RUN line
+   (`RUN <file name without .root> PIE3 PSI MUSR-ROOT`).
 
 ## What the files contain (found by inspection, KYbSe2 runs 1766–1785, same DAQ)
 
@@ -47,17 +204,5 @@ RUN is a run number (matched with `[data] pattern` in `[data] dir`) or a path to
 * Detector phases contain 2πν × (t0 error), so they are stored per field and need the same t0 settings.
 * χ² on Re and Im of the packed signal (≥ ~200 counts per point at 8 µs). Errors from Hesse, or Minos (`--minos`).
   Parameters that end on a bound are flagged AT LIMIT (their errors are meaningless).
-
-## Cross-check of one run against musrfit
-
-1. `python make_msr.py RUN` writes `results/RUN_crosscheck.msr`: single-histogram fit of F1–F8 with the
-   same t0, fit window, background bins, lines, shapes and parameterisation (`field_Ag` in G, `K_*` in
-   ppm through FUNCTIONS), started at our result, MAX_LIKELIHOOD.
-2. From the folder with the .root file (or with it as a `<data_path>` in musrfit_startup.xml):
-   `musrfit -c RUN_crosscheck.msr` (checks it loads; prints maxLH at our parameters), then
-   `musrfit RUN_crosscheck.msr`, and `musrview RUN_crosscheck.msr` to look at it.
-3. `python make_msr.py RUN --compare results/RUN_crosscheck.msr` prints both results with differences in σ.
-   Same data, same model: expect |diff| ≲ 1σ. Larger means a different t0/window/background or phase
-   problem, not statistics. If they disagree, try `--packing 2` or `--chi2`.
-4. Independent of musrfit, the FFT shown by `musrview` (FOURIER block, REAL_AND_IMAG) should put the lines
-   where the quicklook FFT does.
+* The automatic K start (`K = "auto"`) places one line at a time: reliable for 1–2 lines, not for
+  several broad overlapping ones. Use numeric starts once the lines are known.
