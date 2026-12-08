@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  muSRFlow default musrfit_startup.xml
+  ===============================================================
+  This is the server-owned copy that the web deployment installs and the
+  single_musrfit.cgi runner reads to build portable RUN/ADDRUN names. It is
+  part of the muSRFlow deployment, not a user/system configuration file, and
+  is deliberately NOT served from the web document root.
+
+  Data on the standard LMU machines lives under
+      /psi.ch/group/lmu/public/data/<instrument>/his/<year>/
+  Each <data_path> below names one instrument's data root; each
+  <run_name_template> gives an instrument-specific sub-path + file name
+  relative to that root. %yyyy% and %yy% are the 4- and 2-digit year, and
+  %rrr...% is the run number zero-padded to the number of 'r' characters.
+  Multiple templates for an instrument are tried in order.
+
+  Admin may point MUSRFIT_STARTUP_XML at a different file to override this
+  default. The installed copy may be edited in place.
+-->
+<musrfit xmlns="https://lmu.pages.psi.ch/musrfit-docu/">
+    <data_path>/psi.ch/group/lmu/public/data/lem/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/alc/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/dolly/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/flame/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/gpd/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/gps/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/hal/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/ltf/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/misc/his</data_path>
+    <data_path>/psi.ch/group/lmu/public/data/vms/his</data_path>
+    <data_path>/mnt/data/nemu/his</data_path>
+    <!-- MISC/PSI 1985 - 1990 -->
+    <run_name_template inst="misc">d%yyyy%/deltat_misc_%rrrr%.bin</run_name_template>
+    <!-- ALC TD/PSI -->
+    <run_name_template inst="alc">d%yyyy%/deltat_zh_chem_%rrrr%.bin</run_name_template>
+    <run_name_template inst="alc">d%yyyy%/deltat_tdc_alc_%rrrr%.bin</run_name_template>
+    <run_name_template inst="alc">d%yyyy%/tdc/deltat_tdc_alc_%rrrr%.bin</run_name_template>
+    <!-- VMS/PSI -->
+    <run_name_template inst="vms">d%yyyy%/tdc/root/deltat_tdc_vms_%yyyy%_%rrrr%.root</run_name_template>
+    <!-- Dolly/PSI -->
+    <run_name_template inst="dolly">d%yyyy%/tdc/root/deltat_tdc_dolly_%yyyy%_%rrrr%.root</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/pie1/deltat_flc_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/pie3/deltat_flc_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/deltat_flc_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/deltat_pta_dolly_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/pta/deltat_pta_dolly_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/tdc/deltat_tdc_dolly_%rrrr%.bin</run_name_template>
+    <run_name_template inst="dolly">d%yyyy%/tdc/mdu/deltat_tdc_dolly_%rrrr%.mdu</run_name_template>
+    <!-- Flame/PSI -->
+    <run_name_template inst="flame">%yyyy%/flame%yy%_his_%rrrrr%.root</run_name_template>
+    <run_name_template inst="flame">d%yyyy%/tdc/root/deltat_tdc_flame_%yyyy%_%rrrr%.root</run_name_template>
+    <run_name_template inst="flame">d%yyyy%/tdc/deltat_tdc_flame_%rrrr%.bin</run_name_template>
+    <run_name_template inst="flame">d%yyyy%/tdc/mdu/deltat_tdc_flame_%yyyy%_%rrrr%.mdu</run_name_template>
+    <!-- GPD/PSI -->
+    <run_name_template inst="gpd">d%yyyy%/tdc/root/deltatbc_tdc_gpd_%yyyy%_%rrrr%.root</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_mue1_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_fq_si_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_strobo_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_hp_ni_ht_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_hp_ni_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_ccr2_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_gpd_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_janis_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_janis_gpd_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/deltat_pta_gpd_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/pta/deltat_pta_gpd_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/tdc/deltat_tdc_gpd_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gpd">d%yyyy%/tdc/mdu/deltat_tdc_gpd_%rrrr%.mdu</run_name_template>
+    <!-- GPS/PSI -->
+    <run_name_template inst="gps">d%yyyy%/tdc/root/deltatbc_tdc_gps_%yyyy%_%rrrr%.root</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_ccr_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_he3_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_stutt_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_ltf_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_flc_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_flc2_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_oven_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_oven2_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/deltat_pta_gps_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/tdc/deltat_tdc_gps_%rrrr%.bin</run_name_template>
+    <run_name_template inst="gps">d%yyyy%/tdc/mdu/deltat_tdc_gps_%yyyy%_%rrrr%.mdu</run_name_template>
+    <!-- HAL-9500/PSI == HIFI/PSI -->
+    <run_name_template inst="hifi">d%yyyy%/tdc/root/deltat_tdc_hifi_%yyyy%_%rrrr%.root</run_name_template>
+    <run_name_template inst="hifi">d%yyyy%/tdc/deltat_hifi_%rrrr%.bin</run_name_template>
+    <run_name_template inst="hifi">d%yyyy%/tdc/tdc_hifi_%yyyy%_%rrrrr%.mdu</run_name_template>
+    <run_name_template inst="hifi">d%yyyy%/tdc/root/deltat_tdc_hifi_%yyyy%_%rrrr%.mdu</run_name_template>
+    <!-- LTF/PSI -->
+    <run_name_template inst="ltf">d%yyyy%/deltat_ltf_%rrrr%.bin</run_name_template>
+    <run_name_template inst="ltf">d%yyyy%/deltat_ltf2_%rrrr%.bin</run_name_template>
+    <run_name_template inst="ltf">d%yyyy%/deltat_pta_ltf_%rrrr%.bin</run_name_template>
+    <run_name_template inst="ltf">d%yyyy%/pta/deltat_pta_ltf_%rrrr%.bin</run_name_template>
+    <run_name_template inst="ltf">d%yyyy%/tdc/deltat_tdc_ltf_%rrrr%.bin</run_name_template>
+    <!-- LEM/PSI -->
+    <run_name_template inst="lem">%yyyy%/lem%yy%_his_%rrrr%.root</run_name_template>
+    <run_name_template inst="lem">d%yyyy%/tdc/lem%yy%_his_%rrrr%.root</run_name_template>
+    <run_name_template inst="lem">%yyyy%/lem%yy%_his_%rrrrr%.root</run_name_template>
+    <run_name_template inst="lem">d%yyyy%/tdc/lem%yy%_his_%rrrrr%.root</run_name_template>
+</musrfit>

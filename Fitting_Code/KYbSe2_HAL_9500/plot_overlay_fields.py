@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plot_musr as pm   # noqa: E402
 
 # ---- CONFIG ------------------------------------------------------------------
-DATA = str(Path(__file__).resolve().parent)   # folder of this script; or e.g. r"C:\...\KYbSe2_HAL9500"
+DATA = str(Path(__file__).resolve().parent)   # folder of this script; or e.g. r"C:\...\KYbSe2_HAL_9500"
 RUNS = None                 # None = every *_<run>.root in DATA; or e.g. [1766, 1767]
 FIELDS = {}                 # manual override, Tesla: {1766: 6.5}
 TEMPS = {}                  # manual override, K

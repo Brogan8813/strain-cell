@@ -24,7 +24,7 @@ if "ipykernel" in sys.modules:          # Interactive Window: separate zoomable 
 # ---- CONFIG: used when run with no arguments. Edit here.
 NORM_FIELD = "none"   # x axis: "none" = Field (G) | "ratio" = B/B0 | "shift" = (B-B0)/B0 in %
                         # B0 = applied field from the matching .root header; use when overlaying different fields
-DATA = r"C:\Users\TBrogan\strain-cell\Fitting_Code"
+DATA = r"C:\Users\TBrogan\strain-cell\Fitting_Code\KYbSe2_HAL_9500"
 RUNS = [1766, 1767, 1768, 1769]
 INTERACTIVE_ARGS = [rf"{DATA}\{r}.dat" for r in RUNS] + [
     "--exclude", "theo|fit|model|calc",   # columns to ignore (regex on column name)

@@ -1,0 +1,79 @@
+# HAL-9500 TF-muSR, alpha-RuCl3, 6-9 T in plane, 0.02-20 K: the one configuration file.
+# Units: time ns or us as named, frequency MHz, field T (B - B0 in mT), Knight shift K in ppm.
+# Paths are relative to this file.
+
+[data]
+dir = "."                          # folder with the MusrRoot files (e.g. deltat_tdc_hifi_2026_1768.root)
+pattern = "*_{run:04d}.root"       # glob for a run number
+csv = "results/fits.csv"           # batch.py appends one row per run here
+plots = "results"                  # PNG output folder
+
+[detectors]
+use = []                           # detector names to use; [] = all non-veto counters (F1..F8). MV is never used.
+t0_shift_bins = 0.0                # added to every header 'Time Zero Bin'
+fit_start_ns = 10.0                # first time fitted, after t0: skips the prompt bump in the first ~0.5 ns
+fit_end_ns = 8000.0                # last time fitted (data window is 10 us after t0 - 0.5 us)
+bkg_first_bin = 500                # flat background from bins [bkg_first_bin, t0 - bkg_gap_bins)
+bkg_gap_bins = 1000                # (pre-t0 region: positrons uncorrelated with the stopped muon)
+
+[detectors.t0]
+# Per-detector t0 [bins], overriding header + shift. The KYbSe2 musrfit files used ~25 bins (0.6 ns) less
+# than the header. Phases are fitted from a reference run at each field, so a t0 error common to the
+# reference and the data cancels; what does not cancel is t0 error x (nu_line - nu_Ag) (see README).
+# F1 = 20042.0
+
+[rrf]
+freq_MHz = "auto"                  # number, or "auto" = gamma_mu * B0(header) * (1 + offset_ppm * 1e-6)
+offset_ppm = 0.0                   # Ag sits ~ +90 ppm above gamma_mu*B0 (its own Knight shift + magnet offset)
+pack_ns = 1.0                      # RRF packing; rounded to whole RRF periods. Nyquist = +-1/(2 pack) = +-500 MHz
+
+[phases]
+fallback = "self"                  # no stored phases near this field: "self" = fit them from the run itself; "error"
+match_tol_T = 0.05                 # stored field key must be within this of the header field
+# Detector phases [deg] per nominal field, written by `python fit_phases.py RUN --write`, e.g.
+# [phases."6.5"]
+# F1 = -76.2
+# ...
+
+[fft]
+apodization = "medium"             # none / weak / medium / strong: Gaussian filter, sigma = T/2, T/3, T/5
+pad_pow2 = 17                      # zero padding to 2**pad_pow2 points
+range_mT = [-60.0, 60.0]           # B - B0 window plotted
+
+[fit]
+minos = false                      # MINOS errors (slower); Hesse errors otherwise
+ag_search_mT = 2.0                 # auto start for nu_Ag: |FFT| maximum within +-this of gamma_mu * B0
+peak_search_ppm = 30000.0          # auto start for K: chi2 scan over +-this (amplitudes solved linearly)
+two_stage = true                   # first fit with sample K and rates fixed, then free everything
+
+# ------------------------------------------------------------------------------------------------ model
+# P(t) = A * sum_k f_k * G_k(t) * cos(2 pi nu_k t + phi + dphi_k)
+#   G_k = exp(-lambda_k t)        shape = "exp"   (Lorentzian field distribution / dynamics)
+#   G_k = exp(-(sigma_k t)^2 / 2) shape = "gauss" (dense static field distribution)
+#   nu_k = nu_Ag * (1 + K_k * 1e-6): K_k is fitted directly, so its error includes the nu_Ag correlation.
+# Every parameter: a number (free, start value), "auto" (start found from the data), or a table
+#   { value = ..., fix = true, min = ..., max = ..., share = true }
+# "auto" works for nu_ref (FFT peak near gamma_mu*B0), K (chi2 scan), A, phi and frac (linear amplitudes).
+# The K scan places one line at a time with its rate held at the start value: reliable for 1-2 lines,
+# not for several broad overlapping ones (multiple minima). Once you know the lines, put numbers here.
+# share = true makes it one common parameter in globalfit.py. Exactly one component has frac = "rest"
+# (its fraction is 1 - sum of the others).
+[model]
+reference = "Ag"                   # K is measured relative to this component
+A = { value = "auto", min = 0.0, max = 0.5 }  # total asymmetry of the detector-combined signal
+phi = "auto"                       # common phase [deg]; ~0 when phases come from a same-field reference
+nu_ref = "auto"                    # Ag frequency [MHz]
+
+[[model.component]]
+name = "Ag"                        # sample holder / mask: narrow, temperature independent
+shape = "exp"
+rate = { value = 0.1, min = 0.0 }  # us^-1
+frac = "rest"
+
+[[model.component]]
+name = "s1"                        # alpha-RuCl3 line: adjust shape/starts after the first quicklook
+shape = "gauss"
+K = "auto"                         # ppm
+rate = { value = 3.0, min = 0.0 }  # us^-1
+frac = { value = "auto", min = 0.0, max = 1.0 }
+dphi = { value = 0.0, fix = true } # extra phase of this line [deg]; free it only with a reason

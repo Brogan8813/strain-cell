@@ -46,7 +46,7 @@ from pathlib import Path
 import numpy as np
 
 # ------------------------------------------------------------------------------------------------- settings: data
-DATA = Path(r"C:\Users\TBrogan\strain-cell\Fitting_Code\KYbSe2_HAL9500")
+DATA = Path(r"C:\Users\TBrogan\strain-cell\Fitting_Code\KYbSe2_HAL_9500")
 FILE = "deltat_tdc_hifi_2026_{}.root"
 RUNS = None                 # None = every run file in DATA matching FILE; or a list, e.g. [1766, 1767]
 DETECTORS = [2, 3, 4, 5, 6, 7, 8, 9]

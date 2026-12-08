@@ -60,7 +60,7 @@ PLOTS = ["stacks", "trends", "fft_map"]   # figures to make, any of:
                       #  "fit_check"    data and fit in the time domain           "components"  Lorentzians per run
                       #  "distribution" all runs' P(B) overlaid                   "fft_choice"  window/apod/padding
                       #  "fft"          FFT overlay of all runs                   "per_det"     FFT of each detector
-DATA = r"C:\Users\TBrogan\strain-cell\Fitting_Code\KYbSe2_HAL9500"
+DATA = r"C:\Users\TBrogan\strain-cell\Fitting_Code\KYbSe2_HAL_9500"
 RUNS = [1766, 1767, 1768, 1769, 1770, 1771, 1772, 1773, 1774, 1775, 1776]   # 1766-1769: 6.5 T at 0.02-1 K;  1770: 9 T at 0.02 K
 INTERACTIVE_ARGS = [rf"{DATA}\deltat_tdc_hifi_2026_{r}.root" for r in RUNS] + [
     "--single", "--dets", "2", "3", "4", "5", "6", "7", "8", "9",   # single-histogram FFTs, averaged
