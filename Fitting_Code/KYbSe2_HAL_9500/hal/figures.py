@@ -212,6 +212,92 @@ def plot_overlays(runs, fits, spec, kind, cfg, win, path):
     save(fig, path)
 
 
+def base_spectra(runs, fits, spec, win, lo, hi):
+    """The coldest run at each field (lowest field first), x = B - B_appl (G, B_appl = header field B0) cut to
+    [lo, hi], data and fit divided by the maximum of the run's own Ag (silver) peak in the data.
+    'away': points above the Ag peak (the sample lines), for the vertical scale."""
+    out = []
+    for g, (B0, group) in enumerate(by_field(runs)):
+        run = group[0]
+        fit, sp = fits[run["run"]], spec[run["run"]]
+        ag = np.abs(sp["B"] - fit["B"][0]) <= spectra.ag_halfwidth(B0, win)   # G: Ag peak incl. window broadening
+        norm = sp["data"][ag].max()
+        x = sp["B"] - run["B0"]
+        m = (x >= lo) & (x <= hi)
+        out.append(dict(B0=B0, run=run, x=x[m], data=sp["data"][m] / norm, model=sp["model"][m] / norm,
+                        away=~ag[m] & (x[m] > fit["B"][0] - run["B0"]), color=FIELD_COLORS[g % len(FIELD_COLORS)],
+                        label=f"{B0 / 1e4:g} T: {t_label(run['T'])} (run {run['run']})"))
+    return out
+
+
+def plot_base_fields(runs, fits, spec, kind, cfg, win, path):
+    """Field evolution at base temperature: the coldest run at each field, overlaid against B - B_appl (G, B_appl =
+    header field B0), raw (nothing subtracted), each spectrum divided by the maximum of its own Ag (silver) peak.
+    Data (thick, pale) and the fit processed identically (dashed, same factor), one colour per field.
+    Top: full scale (Ag peak = 1). Bottom: the same curves, vertical scale set by the sample lines."""
+    lo, hi = cfg["BASE_RANGE"]
+    fig, (axf, axz) = plt.subplots(2, 1, figsize=(11, 9.5), sharex=True, layout="constrained",
+                                   gridspec_kw={"height_ratios": [1, 1.3]})
+    zmin, zmax, ymin, handles = 0.0, 0.0, 0.0, []
+    for b in base_spectra(runs, fits, spec, win, lo, hi):
+        x, data, model, c = b["x"], b["data"], b["model"], b["color"]
+        for ax in (axf, axz):
+            ax.plot(x, data, color=c, lw=2.4, alpha=0.5, solid_capstyle="round")
+            ax.plot(x, model, color=c, lw=1.1, ls=(0, (5, 2)))
+        if b["away"].any():
+            zmax = max(zmax, data[b["away"]].max(), model[b["away"]].max())
+            zmin = min(zmin, data[b["away"]].min(), model[b["away"]].min())
+        ymin = min(ymin, data.min(), model.min())
+        handles.append(Line2D([], [], color=c, lw=2.0, label=b["label"]))
+    handles += [Line2D([], [], color="0.3", lw=2.4, alpha=0.5, label="data (raw FFT)"),
+                Line2D([], [], color="0.3", lw=1.1, ls=(0, (5, 2)), label="fit, same processing")]
+    ylab = YLAB[kind] + " / Ag peak maximum"
+    axf.set(xlim=(lo, hi), ylim=(0.0 if kind != "re" else 1.1 * ymin, 1.05), ylabel=ylab)
+    axf.set_title("full scale: each spectrum divided by the maximum of its Ag (silver) peak", fontsize=9)
+    axz.set(ylim=(0.0 if kind != "re" else 1.2 * zmin, 1.3 * zmax or 1.0), ylabel=ylab,
+            xlabel=r"$B - B_{\rm appl}$ (G)")
+    axz.set_title("same curves, vertical scale set by the sample lines (Ag peak runs off the top)", fontsize=9)
+    axf.legend(handles=handles, fontsize=8.5, frameon=False, loc="upper right")
+    for ax in (axf, axz):
+        ax.axvline(0, color="0.6", lw=0.6, zorder=0)
+        ax.grid(alpha=0.2, lw=0.5)
+    fig.suptitle(f"Field evolution of the {KIND[kind]} at base temperature; raw, nothing subtracted "
+                 f"({win_text(win)})", fontsize=9)
+    save(fig, path)
+
+
+def plot_base_waterfall(runs, fits, spec, kind, cfg, win, path):
+    """The same spectra as plot_base_fields (coldest run at each field, B - B_appl, each divided by its own Ag peak
+    maximum) as a waterfall zoomed on the sample lines: x range cfg["WATERFALL_RANGE"] (G), one trace per field,
+    lowest field at the bottom, offset by cfg["BASE_STEP"] (None: 1.15 x the tallest sample peak). The Ag peak is cut
+    where it would reach the trace above. Data (thick, pale) and the fit processed identically (dashed); dotted
+    line = each trace's zero."""
+    lo, hi = cfg["WATERFALL_RANGE"]
+    base = base_spectra(runs, fits, spec, win, lo, hi)
+    top = max(max(b["data"][b["away"]].max(), b["model"][b["away"]].max()) for b in base if b["away"].any())
+    step = cfg["BASE_STEP"] or 1.15 * top
+    cap = 0.95 * step                                                    # Ag peak cut here (normalised units)
+    fig, ax = plt.subplots(figsize=(9, 1.5 + 1.9 * len(base)), layout="constrained")
+    for k, b in enumerate(base):
+        y0, c = k * step, b["color"]
+        ax.axhline(y0, color=c, lw=0.6, ls=":", zorder=0)
+        ax.plot(b["x"], y0 + np.where(b["data"] > cap, np.nan, b["data"]), color=c, lw=2.4, alpha=0.5,
+                solid_capstyle="round")
+        ax.plot(b["x"], y0 + np.where(b["model"] > cap, np.nan, b["model"]), color=c, lw=1.1, ls=(0, (5, 2)))
+        ax.text(hi - 0.02 * (hi - lo), y0 + 0.6 * step, b["label"], color=c, ha="right", va="bottom", fontsize=9)
+    ymin = min(0.0, min(min(b["data"].min(), b["model"].min()) for b in base))
+    ax.set(xlim=(lo, hi), ylim=(1.1 * ymin - 0.03 * step, len(base) * step),
+           xlabel=r"$B - B_{\rm appl}$ (G)", ylabel=YLAB[kind] + " / Ag peak maximum (offset by field)")
+    ax.set_yticks([k * step for k in range(len(base))], ["0"] * len(base))
+    fig.legend(handles=[Line2D([], [], color="0.3", lw=2.4, alpha=0.5, label="data (raw FFT)"),
+                        Line2D([], [], color="0.3", lw=1.1, ls=(0, (5, 2)), label="fit, same processing")],
+               loc="outside lower center", ncol=2, fontsize=8.5, frameon=False)
+    ax.set_title(f"Field evolution of the {KIND[kind]} at base temperature, lowest field at the bottom\n"
+                 f"each spectrum divided by its Ag peak maximum, offset {step:.3g}; Ag peak (0 G) cut off\n"
+                 f"raw, nothing subtracted ({win_text(win)})", fontsize=9)
+    save(fig, path)
+
+
 def plot_scaled(runs, fits, spec, kind, cfg, win, path):
     """All runs on one axis against B / B_ref (B_ref = fitted Ag line or header B0, SHIFT_REF): nothing subtracted,
     so the Ag peak at 1 is kept, and the data FFT with the fit processed identically. Colour = field (temperatures
@@ -414,6 +500,64 @@ def plot_trends(runs, fits, cfg, path):
 
 
 # ------------------------------------------------------------------------------------------------- field dependence
+def t_groups(runs, base_max):
+    """Temperatures measured at more than one field: [(label, [runs])], base first. Base = every run below base_max
+    (K), whatever its exact temperature; the others by their nominal temperature (rounded to 1 mK)."""
+    base = [r for r in runs if r["T"] < base_max]
+    rest = {}
+    for r in runs:
+        if r["T"] >= base_max:
+            rest.setdefault(round(r["T"], 3), []).append(r)
+    out = [("base temperature", base)] if len({round(r["B0"]) for r in base}) > 1 else []
+    out += [(t_label(T), g) for T, g in sorted(rest.items()) if len({round(r["B0"]) for r in g}) > 1]
+    return out
+
+
+def plot_lambda_field(runs, fits, cfg, path):
+    """Fitted relaxation rate lambda of every sample line against the applied field B0: one panel per temperature
+    measured at more than one field (base temperature first), one colour per line, shared y axis. Where a field
+    has several runs at one temperature (repeats), the coldest is filled and joined by the line, the others open."""
+    groups = t_groups(runs, cfg["BASE_T_MAX"])
+    if not groups:
+        print("lambda: no temperature measured at more than one field")
+        return
+    fig, axs = plt.subplots(1, len(groups), figsize=(1.0 + 5.2 * len(groups), 4.8), sharey=True, squeeze=False,
+                            layout="constrained")
+    B0max = max(r["B0"] for r in runs) / 1e4
+    nlines, repeats = 0, False
+    for ax, (label, group) in zip(axs[0], groups):
+        main = {}                                              # B0 -> coldest run at that field
+        for r in sorted(group, key=lambda r: r["T"]):
+            main.setdefault(round(r["B0"]), r)
+        for k in range(max(len(sample(fits[r["run"]])) for r in group)):
+            nlines = max(nlines, k + 1)
+            pts = sorted([(r, fits[r["run"]], sample(fits[r["run"]])[k]) for r in main.values()
+                          if len(sample(fits[r["run"]])) > k], key=lambda p: p[0]["B0"])
+            ax.errorbar([r["B0"] / 1e4 for r, _, _ in pts], [f["lam"][i] for _, f, i in pts],
+                        [f["dlam"][i] for _, f, i in pts], fmt="o-", color=color(k), ms=7, capsize=3, lw=1.4)
+            rep = [(r, fits[r["run"]], sample(fits[r["run"]])[k]) for r in group
+                   if r is not main[round(r["B0"])] and len(sample(fits[r["run"]])) > k]
+            if rep:
+                repeats = True
+                ax.errorbar([r["B0"] / 1e4 for r, _, _ in rep], [f["lam"][i] for _, f, i in rep],
+                            [f["dlam"][i] for _, f, i in rep], fmt="o", mfc="w", mec=color(k), ecolor=color(k),
+                            ms=7, capsize=3, mew=1.4)
+        lines = [f"{B / 1e4:g} T: {t_label(r['T'])} (run {r['run']})" for B, r in sorted(main.items())]
+        ax.text(0.03, 0.97, "\n".join(lines), transform=ax.transAxes, va="top", fontsize=7.5, family="monospace")
+        ax.set(title=label, xlabel=r"$B_0$ (T)", xlim=(0, 1.05 * B0max))
+        ax.set_ylim(bottom=0)
+        ax.grid(alpha=0.25, lw=0.5)
+    axs[0, 0].set_ylabel(r"$\lambda$ (µs$^{-1}$)")
+    handles = [Line2D([], [], color=color(k), marker="o", lw=1.4, label=f"line {k + 1}") for k in range(nlines)]
+    if repeats:
+        handles.append(Line2D([], [], color="0.35", marker="o", mfc="w", ls="none", ms=7,
+                              label="repeat run at the same field and temperature"))
+    fig.legend(handles=handles, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=8.5)
+    fig.suptitle("Fitted relaxation rate of each sample line against field (time-domain fits; "
+                 r"line half width in field = $\lambda / \gamma_\mu$)", fontsize=9)
+    save(fig, path)
+
+
 def plot_field(runs, fits, cfg, path):
     """Base temperature against B0: shift B_i - B_ref (mT), K, lambda, fraction and phase offset of every line."""
     ref = cfg["SHIFT_REF"]

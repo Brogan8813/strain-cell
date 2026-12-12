@@ -7,6 +7,10 @@ Outputs
     figures/overlays_<kind>.png    each field: all temperatures overlaid against B (T), raw data and the fit,
                                nothing subtracted or normalised
     figures/scaled_<kind>.png  every run on one axis against B / B_Ag, Ag peak and raw data kept, with the fits
+    figures/base_fields_<kind>.png   field evolution at base temperature: the coldest run at each field overlaid
+                               against B - B_appl (G), raw, each divided by the maximum of its own Ag peak
+    figures/base_waterfall_<kind>.png   the same as a waterfall zoomed on the sample lines: one trace per field,
+                               lowest field at the bottom, Ag peak cut off
     figures/peak_shifts.png    peaks read from the power spectra against B0, every run: top, the sample peaks' shift
                                from B / B_Ag = 1 with their FWHM; middle, that shift divided by its 1 T value; bottom
                                (zoomed), the Ag peak's shift from B0; with the fit's spectrum read the same way and the
@@ -21,6 +25,8 @@ Outputs
     figures/maps_<kind>.png    base temperature: B0 on x, B - B_Ag on y;  each field: B - B_Ag on x, T on y
     figures/stacks_<kind>.png  spectra stacked by temperature, with the fit processed identically
     figures/components.png     every run: Re FFT, the fit and its components (Ag, background, lines)
+    figures/lambda_field.png   lambda of every sample line against B0: base temperature, then every other temperature
+                               measured at more than one field
     figures/trends.png         K, lambda, fraction, phase offset of every line against T
     figures/field_dependence.png   the same against B0 at base temperature
     (<kind> = power: |FFT|^2, mag: |FFT|, re: phase-corrected real FFT)
@@ -71,7 +77,12 @@ SPECTRA = ["power", "mag"]  # "power" = |FFT|^2 (musrview), "mag" = |FFT|, "re" 
                             # each gets its own figures
 SUBTRACT_AG = True          # remove the fitted Ag / background lines before the FFT (maps, stacks)
 SPEC_RANGE = (-0.015, 0.075)    # B / B_Ag - 1 range used to choose the FFT window
-FIGURES = ["overlays", "scaled", "peaks", "widths", "widths_B0", "shiftfit"]   # any of these and "maps", "stacks",
+BASE_RANGE = (-3000, 6000)  # G: B - B_appl range of the "base" figures
+BASE_T_MAX = 0.05           # K: runs below this count as base temperature ("lambda" figure)
+WATERFALL_RANGE = (0, 6000) # G: B - B_appl range of the waterfall
+BASE_STEP = None            # vertical offset between fields in the waterfall (Ag peak = 1), None: from the
+                            # tallest sample peak
+FIGURES = ["overlays", "scaled", "base", "lambda", "peaks", "widths", "widths_B0", "shiftfit"]   # any of these and "maps", "stacks",
                                             # "components", "trends", "field"
 PEAK_SIMS = 100             # "peaks": simulations of the fit + the data's noise, for the error of each reading
 SHOW = False                # True: also open the figures in windows
@@ -89,7 +100,8 @@ from hal.reduce import reduce_run           # noqa: E402
 HERE = Path(__file__).resolve().parent
 CFG = dict(PHASE=PHASE, MAX_LINES=MAX_LINES, LINES=LINES, FIX_AG=FIX_AG, REFIT=REFIT, FIT_WINDOW=list(FIT_WINDOW),
            FIT_PACK=FIT_PACK, N0_WINDOW=N0_WINDOW, DETECTORS=list(DETECTORS), WORKERS=WORKERS,
-           SHIFT_REF=SHIFT_REF, SHIFT_RANGE=SHIFT_RANGE, SUBTRACT_AG=SUBTRACT_AG)
+           SHIFT_REF=SHIFT_REF, SHIFT_RANGE=SHIFT_RANGE, SUBTRACT_AG=SUBTRACT_AG, BASE_RANGE=BASE_RANGE,
+           BASE_STEP=BASE_STEP, WATERFALL_RANGE=WATERFALL_RANGE, BASE_T_MAX=BASE_T_MAX)
 
 
 def run_numbers():
@@ -250,12 +262,15 @@ def main():
     subtract = ("Ag", "bkg") if SUBTRACT_AG else ()
     win = spectra.choose_window(runs, fits, SPECTRA or ["re"], subtract, SPEC_RANGE, FIT_WINDOW[0])
     for kind in SPECTRA:
-        if "overlays" in FIGURES or "scaled" in FIGURES:     # raw: nothing subtracted
+        if {"overlays", "scaled", "base"} & set(FIGURES):    # raw: nothing subtracted
             raw = {r["run"]: spectra.run_spectrum(r, fits[r["run"]], kind, win) for r in runs}
             if "overlays" in FIGURES:
                 figures.plot_overlays(runs, fits, raw, kind, CFG, win, fig_dir / f"overlays_{kind}.png")
             if "scaled" in FIGURES:
                 figures.plot_scaled(runs, fits, raw, kind, CFG, win, fig_dir / f"scaled_{kind}.png")
+            if "base" in FIGURES:
+                figures.plot_base_fields(runs, fits, raw, kind, CFG, win, fig_dir / f"base_fields_{kind}.png")
+                figures.plot_base_waterfall(runs, fits, raw, kind, CFG, win, fig_dir / f"base_waterfall_{kind}.png")
         if "maps" in FIGURES or "stacks" in FIGURES:
             spec = {r["run"]: spectra.run_spectrum(r, fits[r["run"]], kind, win, subtract) for r in runs}
             if "maps" in FIGURES:
@@ -278,6 +293,8 @@ def main():
     if "components" in FIGURES:
         full = {r["run"]: spectra.run_spectrum(r, fits[r["run"]], "re", win) for r in runs}
         figures.plot_components(runs, fits, full, CFG, win, fig_dir / "components.png")
+    if "lambda" in FIGURES:
+        figures.plot_lambda_field(runs, fits, CFG, fig_dir / "lambda_field.png")
     if "trends" in FIGURES:
         figures.plot_trends(runs, fits, CFG, fig_dir / "trends.png")
     if "field" in FIGURES:

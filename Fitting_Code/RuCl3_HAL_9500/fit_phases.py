@@ -14,7 +14,7 @@ import argparse
 from hal9500.config import load_config, write_phases
 from hal9500.io import find_run_file, load_run
 from hal9500.model import TFModel
-from hal9500.pipeline import calibrate_phases
+from hal9500.pipeline import calibrate_phases, check_field
 from hal9500.plots import fmt_ve
 
 
@@ -27,6 +27,7 @@ def main():
     a = ap.parse_args()
     cfg = load_config(a.config)
     run = load_run(find_run_file(a.run, a.data_dir or cfg["data"]["dir"], cfg["data"]["pattern"]))
+    check_field(run, cfg)
     model = TFModel(cfg["model"])
     phases, per, comb = calibrate_phases(run, cfg, model)
     print(f"reference run {run.run} '{run.title}'  B0 = {run.B0} T  T = {run.T} K")

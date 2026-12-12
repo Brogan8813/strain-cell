@@ -62,13 +62,36 @@ def wrap_deg(x):
 
 
 # ------------------------------------------------------------------------------------------- start values
+def amplitude_columns(model: TFModel, name, p, t, nu_rrf, n_pack, bin_us, image=None):
+    """Two complex columns whose real coefficients (Re c, Im c) give component `name` with complex amplitude
+    c = A f e^{i phi}: c * unit + conj(c) * image_unit = Re c * (u + v) + Im c * i (u - v)."""
+    u = model.unit(name, p, t, nu_rrf, n_pack, bin_us)
+    if image is None:
+        return [u, 1j * u]
+    v = model.image_unit(name, p, t, nu_rrf, n_pack, bin_us, image)
+    return [u + v, 1j * (u - v)]
+
+
+def _design(model, names, p, t, data, n_pack, image):
+    return np.stack([c for n in names for c in amplitude_columns(model, n, p, t, data.nu_rrf, n_pack, data.bin_us,
+                                                                 image)], axis=1)
+
+
+def _rdot(X, w, Y):
+    """Real inner products Re sum_t w conj(X) Y (columns of X and Y, or vectors)."""
+    return np.real(X.conj().T @ (w[:, None] * Y if Y.ndim == 2 else w * Y))
+
+
 def linear_amplitudes(model: TFModel, p, data, names):
     """Complex amplitudes c_k (= A f_k e^{i phi}) of the components `names`, with frequencies and rates
-    fixed at p: weighted linear least squares (the model is linear in c_k). Returns c, chi2."""
-    X = np.stack([model.unit(n, p, data.t, data.nu_rrf, data.n_pack, data.bin_us) for n in names], axis=1)
+    fixed at p: weighted linear least squares in (Re c_k, Im c_k) (linear even with the image term). Returns c, chi2."""
+    image = getattr(data, "image", None)
+    X = _design(model, names, p, data.t, data, data.n_pack, image)
     sw = np.sqrt(2.0 / (data.s_re ** 2 + data.s_im ** 2))
-    c, *_ = np.linalg.lstsq(X * sw[:, None], data.z * sw, rcond=None)
-    return c, float(np.sum(np.abs((data.z - X @ c) * sw) ** 2))
+    M = np.concatenate([X.real * sw[:, None], X.imag * sw[:, None]])
+    y = np.concatenate([data.z.real * sw, data.z.imag * sw])
+    ab, *_ = np.linalg.lstsq(M, y, rcond=None)
+    return ab[0::2] + 1j * ab[1::2], float(np.sum((y - M @ ab) ** 2))
 
 
 def scan_K(model: TFModel, p, data, name, known, half_ppm, step_ppm):
@@ -77,25 +100,25 @@ def scan_K(model: TFModel, p, data, name, known, half_ppm, step_ppm):
     p = np.array(p, dtype=float)
     i = model.idx[f"K_{name}"]
     nu_ref = p[model.idx["nu_ref"]]
+    image = getattr(data, "image", None)
 
-    def make_chi2(t, z, w, n_pack):
-        Xk = np.stack([model.unit(n, p, t, data.nu_rrf, n_pack, data.bin_us) for n in known], axis=1)
-        Gkk = (Xk.conj().T * w) @ Xk                 # fixed part of the normal equations
-        bk = (Xk.conj().T * w) @ z
+    def make_chi2(t, z, w, n_pack, img):
+        Xk = _design(model, known, p, t, data, n_pack, img)
+        Gkk = _rdot(Xk, w, Xk)                       # fixed part of the normal equations
+        bk = _rdot(Xk, w, z)
         zz = float(np.sum(w * np.abs(z) ** 2))
 
         def chi2(K):
             p[i] = K
-            x = model.unit(name, p, t, data.nu_rrf, n_pack, data.bin_us)
-            xw = x.conj() * w
-            g = Xk.conj().T @ (w * x)
-            G = np.block([[Gkk, g[:, None]], [g.conj()[None, :], np.array([[np.real(xw @ x)]])]])
-            b = np.append(bk, xw @ z)
+            X2 = _design(model, [name], p, t, data, n_pack, img)
+            g = _rdot(Xk, w, X2)
+            G = np.block([[Gkk, g], [g.T, _rdot(X2, w, X2)]])
+            b = np.append(bk, _rdot(X2, w, z))
             try:
                 c = np.linalg.solve(G, b)
             except np.linalg.LinAlgError:
                 return np.inf
-            return zz - float(np.real(np.vdot(c, b)))
+            return zz - float(c @ b)
         return chi2
 
     w = 2.0 / (data.s_re ** 2 + data.s_im ** 2)
@@ -106,10 +129,11 @@ def scan_K(model: TFModel, p, data, name, known, half_ppm, step_ppm):
     tq = data.t[:m].reshape(-1, q).mean(1)
     zq = data.z[:m].reshape(-1, q).mean(1)
     wq = 1.0 / (1.0 / w[:m]).reshape(-1, q).sum(1) * q ** 2
-    coarse_chi2 = make_chi2(tq, zq, wq, data.n_pack * q)
+    iq = None if image is None else image[:m].reshape(-1, q).mean(1)
+    coarse_chi2 = make_chi2(tq, zq, wq, data.n_pack * q, iq)
     coarse = np.arange(-half_ppm, half_ppm + 2 * step_ppm, 2 * step_ppm)
     K0 = coarse[np.argmin([coarse_chi2(K) for K in coarse])]
-    fine_chi2 = make_chi2(data.t, data.z, w, data.n_pack)
+    fine_chi2 = make_chi2(data.t, data.z, w, data.n_pack, image)
     fine = np.arange(K0 - 4 * step_ppm, K0 + 4.5 * step_ppm, step_ppm)
     return float(fine[np.argmin([fine_chi2(K) for K in fine])])
 
@@ -179,7 +203,7 @@ class Chi2:
 
     def run_chi2(self, x, k):
         d, p = self.datasets[k], np.asarray(x)[self.maps[k]]
-        m = self.model(p, d.t, d.nu_rrf, d.n_pack, d.bin_us)
+        m = self.model(p, d.t, d.nu_rrf, d.n_pack, d.bin_us, getattr(d, "image", None))
         return float(np.sum(((d.z.real - m.real) / d.s_re) ** 2 + ((d.z.imag - m.imag) / d.s_im) ** 2))
 
     def __call__(self, x):

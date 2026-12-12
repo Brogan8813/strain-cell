@@ -9,6 +9,9 @@ Lab frame (what one detector sees, after normalisation):
 RRF (what the fit sees, see reduce.py): the positive-frequency part shifted down by nu_rrf and averaged over
 a pack of n bins of width dt:
     z(t) = A * sum_k f_k G_k(t) D_n(nu_k - nu_rrf) exp(i (2 pi (nu_k - nu_rrf) t + phi + dphi_k))
+plus, when the data carry a ring factor C(t) (RRFData.image), the counter-rotating image
+    conj(A e^{i phi}) f_k G_k(t) C(t) D_n(-(nu_k + nu_rrf)) exp(-i (2 pi (nu_k + nu_rrf) t + dphi_k))
+(see image_unit; it matters only at low field, where a pack is much shorter than an RRF period).
 D_n is the Dirichlet kernel of the pack average: exact for undamped lines. For damped lines the pack average
 adds a time-independent factor 1 + (rate * pack)^2 / 24 (exponential), which A and f_k absorb: < 1e-6
 below 5 us^-1 and 0.17 % at 200 us^-1 with a 1 ns pack. For Gaussian damping it varies weakly with t.
@@ -105,15 +108,35 @@ class TFModel:
         return G * dirichlet(dnu, n_pack, bin_us) * np.exp(
             1j * (2 * np.pi * dnu * t + np.deg2rad(p[self.idx[f"dphi_{name}"]])))
 
-    def components(self, p, t, nu_rrf, n_pack, bin_us):
-        """List of complex RRF signals, one per component."""
+    def image_unit(self, name, p, t, nu_rrf, n_pack, bin_us, image):
+        """Counter-rotating image of `name` with A * f = 1 and phi = 0, times the ring factor `image`
+        C(t) = sum_i w_i exp(-2 i psi_i) / sum_i w_i (psi_i = demodulation phase of detector i; see reduce.py):
+            C G(t) D(-(nu + nu_rrf)) exp(-i (2 pi (nu + nu_rrf) t + dphi)).
+        The full signal of a component with complex amplitude c = A f e^{i phi} is c * unit + conj(c) * image_unit.
+        Negligible at high field (D ~ 0 for a pack of whole RRF periods); at low field (weak TF) it is the
+        'mirror' line at B - B0 ~ -2 B0, with |C| ~ 0.3 for the HAL ring and 1 for a single detector."""
+        p = np.asarray(p, dtype=float)
+        r = p[self.idx[self.rate_name(name)]]
+        G = np.exp(-0.5 * (r * t) ** 2) if self.shape(name) == "gauss" else np.exp(-r * t)
+        snu = self.nus(p)[name] + nu_rrf
+        return image * G * dirichlet(-snu, n_pack, bin_us) * np.exp(
+            -1j * (2 * np.pi * snu * t + np.deg2rad(p[self.idx[f"dphi_{name}"]])))
+
+    def components(self, p, t, nu_rrf, n_pack, bin_us, image=None):
+        """List of complex RRF signals, one per component (with the image term if `image` is given)."""
         p = np.asarray(p, dtype=float)
         amp = p[self.idx["A"]] * np.exp(1j * np.deg2rad(p[self.idx["phi"]]))
         fr = self.fractions(p)
-        return [amp * fr[n] * self.unit(n, p, t, nu_rrf, n_pack, bin_us) for n in self.comp_names()]
+        out = []
+        for n in self.comp_names():
+            z = amp * fr[n] * self.unit(n, p, t, nu_rrf, n_pack, bin_us)
+            if image is not None:
+                z = z + np.conj(amp) * fr[n] * self.image_unit(n, p, t, nu_rrf, n_pack, bin_us, image)
+            out.append(z)
+        return out
 
-    def __call__(self, p, t, nu_rrf, n_pack, bin_us):
-        return sum(self.components(p, t, nu_rrf, n_pack, bin_us))
+    def __call__(self, p, t, nu_rrf, n_pack, bin_us, image=None):
+        return sum(self.components(p, t, nu_rrf, n_pack, bin_us, image))
 
     def lab(self, p, t, phase_extra=0.0):
         """Lab-frame a(t) for one detector with extra (detector) phase [rad]; used by synth.py."""

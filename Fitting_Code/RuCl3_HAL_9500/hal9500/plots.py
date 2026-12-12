@@ -42,8 +42,9 @@ def quicklook_figure(an, out_png, fft_cfg, t_zoom_us=0.3, display_ns=(2.0, 20.0)
     d, r, model = an.data, an.result, an.model
     p = [r.values[n] for n in model.names]
     t_fine = np.linspace(d.t[0], d.t[-1], 4000)
-    zf = model(p, t_fine, d.nu_rrf, d.n_pack, d.bin_us)
-    zm = model(p, d.t, d.nu_rrf, d.n_pack, d.bin_us)
+    img_fine = None if d.image is None else np.interp(t_fine, d.t, d.image.real) + 1j * np.interp(t_fine, d.t, d.image.imag)
+    zf = model(p, t_fine, d.nu_rrf, d.n_pack, d.bin_us, img_fine)
+    zm = model(p, d.t, d.nu_rrf, d.n_pack, d.bin_us, d.image)
     rot = np.exp(-1j * np.deg2rad(r.values["phi"]))          # show the signal with the fitted phase removed
 
     fig = plt.figure(figsize=(13, 8.2), layout="constrained")
@@ -192,6 +193,7 @@ def trend_plots(csv_path, out_png, ref="Ag"):
             ax.legend(fontsize=8, title="B0", title_fontsize=8)
     one = f", B0 = {fields[0]:g} T" if len(fields) == 1 else ""
     fig.suptitle(f"{Path(csv_path).name}: {len(rows)} runs{one}", x=0.01, ha="left", color=INK)
+    Path(out_png).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, dpi=110)
     plt.close(fig)
     return out_png

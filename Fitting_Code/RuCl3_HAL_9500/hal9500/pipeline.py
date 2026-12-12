@@ -63,6 +63,18 @@ def choose_phases(run: Run, cfg: dict, model: TFModel):
     return phases, "SELF-CALIBRATED from this run (no stored phases for this field)"
 
 
+class FieldOutsideRange(ValueError):
+    """The run's header field is outside [data] field_range_T of this config (fit it with another config)."""
+
+
+def check_field(run: Run, cfg: dict):
+    rng = cfg["data"].get("field_range_T") or []
+    if len(rng) == 2 and not (rng[0] <= run.B0 <= rng[1]):
+        other = cfg["data"].get("other_config")
+        raise FieldOutsideRange(f"run {run.run}: B0 = {run.B0:g} T is outside field_range_T = {list(rng)} of "
+                                f"{cfg.get('_path', 'this config')}" + (f": use --config {other}" if other else ""))
+
+
 @dataclass
 class Analysis:
     run: Run
@@ -80,7 +92,7 @@ def spectra(data: RRFData, model: TFModel, result: FitResult | None, cfg):
     sp = spectrum(data.t, data.z, data.nu_rrf, data.B0, fc["apodization"], fc["pad_pow2"], phi, data.pack_us)
     sf = None
     if result:
-        zm = model(p, data.t, data.nu_rrf, data.n_pack, data.bin_us)
+        zm = model(p, data.t, data.nu_rrf, data.n_pack, data.bin_us, data.image)
         sf = spectrum(data.t, zm, data.nu_rrf, data.B0, fc["apodization"], fc["pad_pow2"], phi, data.pack_us)
     return sp, sf
 
@@ -92,6 +104,7 @@ def analyse(run_or_path, cfg: dict, model: TFModel | None = None, phases=None, m
         run = run_or_path
     else:
         run = load_run(find_run_file(run_or_path, data_dir or cfg["data"]["dir"], cfg["data"]["pattern"]))
+    check_field(run, cfg)
     if phases is None:
         phases, source = choose_phases(run, cfg, model)
     else:

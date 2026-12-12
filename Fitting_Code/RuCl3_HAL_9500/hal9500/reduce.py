@@ -16,7 +16,9 @@ Physics and statistics assumed here
 * RRF: z_i(t) = 2 a_i(t) exp(-i (2 pi nu_rrf t + phi_i)). A line cos(2 pi nu t + phi_i + phi) becomes
   exp(i(2 pi (nu - nu_rrf) t + phi)) plus a counter-rotating image at -(nu + nu_rrf). Packing averages n bins.
   n is chosen so the pack spans a whole number of RRF periods, which suppresses the image to ~|nu/nu_rrf - 1|/2.
-  Combining the 8-counter ring suppresses it again (sum_i exp(-2 i phi_i) ~ 0). The packing's own transfer
+  Combining the 8-counter ring suppresses it again, but only by |sum_i w_i exp(-2 i phi_i)| / sum_i w_i,
+  ~0.35 for the real HAL phases (not an even 45 deg ring). That ring factor C(t) is kept in RRFData.image and the
+  model includes the image with it, which matters at low field (weak TF), where packing gives no suppression. The packing's own transfer
   function for the wanted term is included exactly in the model (model.dirichlet).
 * Re z and Im z of a pack are treated as independent Gaussian variables with the variances computed
   below (their covariance sum 4 s^2 cos sin averages to ~0 over a pack of whole periods).
@@ -64,6 +66,7 @@ class RRFData:
     s_im: np.ndarray
     dets: list[DetSignal] = field(default_factory=list)
     phase_source: str = ""
+    image: np.ndarray | None = None    # ring factor C(t) of the counter-rotating image (model.image_unit)
 
     @property
     def pack_us(self):
@@ -97,8 +100,16 @@ def n0_ml(c, e, bkg, iters=8):
 
 
 def choose_pack(nu_rrf, bin_us, pack_ns):
-    """Bins per pack so that the pack spans (nearly) a whole number m >= 1 of RRF periods."""
-    m = max(1, int(round(pack_ns * 1e-3 * nu_rrf)))
+    """Bins per pack so that the pack spans (nearly) a whole number m >= 1 of RRF periods.
+
+    Low field (weak TF, e.g. 10 mT: RRF period ~740 ns): one whole period would leave only ~10 packs in the fit
+    window, so when a period is longer than ten packs the pack is just pack_ns. The counter-rotating image is then
+    not suppressed by the packing (only partly by the detector ring): the model includes it (model.image_unit).
+    Between (e.g. 3 T: period 2.5 ns) the pack is one whole period, which removes the image."""
+    periods = pack_ns * 1e-3 * nu_rrf
+    if periods < 0.1:
+        return max(1, int(round(pack_ns * 1e-3 / bin_us)))
+    m = max(1, int(round(periods)))
     return max(1, int(round(m / (nu_rrf * bin_us))))
 
 
@@ -154,25 +165,29 @@ def detector_signals(run: Run, cfg: dict, phases: dict | None, nu_rrf: float):
 
 
 def combine(dets: list[DetSignal]):
-    """Inverse-variance average of phase-aligned detector signals, pack by pack."""
+    """Inverse-variance average of phase-aligned detector signals, pack by pack.
+    Also returns the ring factor C = sum_i w_i exp(-2 i psi_i) / sum_i w_i of the counter-rotating image
+    (psi_i = demodulation phase; assumes similar per-detector asymmetries A_i)."""
     w = np.array([2.0 / (d.s_re ** 2 + d.s_im ** 2) for d in dets])
     W = w.sum(0)
     z = sum(wi * d.z for wi, d in zip(w, dets)) / W
     s_re = np.sqrt(sum((wi * d.s_re) ** 2 for wi, d in zip(w, dets))) / W
     s_im = np.sqrt(sum((wi * d.s_im) ** 2 for wi, d in zip(w, dets))) / W
     t = sum(wi * d.t for wi, d in zip(w, dets)) / W
-    return t, z, s_re, s_im
+    image = sum(wi * np.exp(-2j * np.deg2rad(d.phase_deg)) for wi, d in zip(w, dets)) / W
+    return t, z, s_re, s_im, image
 
 
 def single_detector_data(run: Run, d: DetSignal, nu_rrf, bin_us, n_pack) -> RRFData:
     return RRFData(run.run, run.title, run.path, run.T, run.T_err, run.B0, nu_rrf, bin_us, n_pack,
-                   d.t, d.z, d.s_re, d.s_im, [d], f"single detector {d.name}")
+                   d.t, d.z, d.s_re, d.s_im, [d], f"single detector {d.name}",
+                   np.full(len(d.t), np.exp(-2j * np.deg2rad(d.phase_deg))))
 
 
 def reduce_run(run: Run, cfg: dict, phases: dict | None, phase_source: str = "", nu_rrf=None) -> RRFData:
     """Run -> detector-combined RRFData. phases {det: deg}; None demodulates every detector with phase 0."""
     nu_rrf = rrf_frequency(cfg, run.B0) if nu_rrf is None else nu_rrf
     dets, n_pack = detector_signals(run, cfg, phases, nu_rrf)
-    t, z, s_re, s_im = combine(dets)
+    t, z, s_re, s_im, image = combine(dets)
     return RRFData(run.run, run.title, run.path, run.T, run.T_err, run.B0, nu_rrf, run.bin_ns * 1e-3, n_pack,
-                   t, z, s_re, s_im, dets, phase_source)
+                   t, z, s_re, s_im, dets, phase_source, image)

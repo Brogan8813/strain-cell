@@ -7,6 +7,32 @@ Every command below is typed into a PowerShell terminal **in this folder**. Repl
 real run numbers. A run number is looked up with `[data] pattern` in `[data] dir` (both in
 `config.toml`); a full path to a `.root` file also works.
 
+## Data in this folder (December 2026)
+
+| run | T | B0 (header) | config |
+|---|---|---|---|
+| 1830 | 0.09 K | 0.01 T | `config_wtf.toml` |
+| 1831 | 0.5 K | 0.01 T | `config_wtf.toml` |
+| 1832 | 1 K | 0.01 T | `config_wtf.toml` |
+| 1833 | 0.16 K | 7 T | `config.toml` |
+| 1834 | 0.16 K | 3 T | `config.toml` |
+| 1835 | 0.16 K | 6 T | `config.toml` |
+| 1836 | 0.15 K | 7.5 T | `config.toml` |
+
+Two configs, split by the header field (`[data] field_range_T`): `config.toml` for 1–20 T, `config_wtf.toml` for
+weak TF (< 1 T). A run outside a config's range is refused with the name of the other config (`batch.py`
+skips it), so the two never mix in one CSV. Weak-TF output goes to `results/wtf/` (`fits_wtf.csv`, quick looks,
+trends). Both models start from fits of these runs (see the comments in the configs). No detector phases are stored
+yet: every run self-calibrates until `fit_phases.py --write` is run on a reference run at that field.
+
+```powershell
+python quicklook.py 1833
+python quicklook.py 1830 --config config_wtf.toml
+python analyse.py                                         # every run, both configs, overlay figures
+python batch.py --runs 1830-1836                          # fits 1833-1836, skips the weak-TF runs
+python batch.py --runs 1830-1836 --config config_wtf.toml # fits 1830-1832
+```
+
 ## 0. Setup (once per terminal)
 
 Go to the folder and activate the project's Python environment:
@@ -139,6 +165,8 @@ python -m pytest tests -q
 |---|---|
 | `python inspect_root.py RUN [--edges]` | file structure and parsed header; several runs → one table |
 | `python fit_phases.py RUN --write` | detector phases from a reference run, stored per field |
+| `python analyse.py` | fit every run (each with its config) and overlay all fits: `figures/overlay_fields_*.png`, `overlay_wtf_*.png`, `overlay_time.png` (settings at the top of the file) |
+| `python lineshape_checks.py` | base-T width and shape checks: Ag width vs field, Gaussian/exponential/stretched/J0 envelopes, skewness: `figures/checks_*.png`, `results/checks.csv` |
 | `python quicklook.py RUN` | RRF asymmetry, FFT vs B − B0 with Ag marked, fit, residuals: one PNG |
 | `python batch.py --runs 2001-2010` | fit a run list, CSV + trend plots |
 | `python batch.py --watch` | fit new runs as they appear |
@@ -195,8 +223,12 @@ All scripts take `--config other.toml` (default `config.toml`) and `--data-dir F
 * N_i(t) = N0_i e^(−t/τ) [1 + a_i(t)] + B_i, flat B_i from pre-t0 bins, N0 by Poisson ML with the
   oscillation averaged out. Errors use expected counts (no low-count bias).
 * RRF: z = 2a·e^(−i(2πν_rrf t + φ_i)), packed over whole RRF periods (~1 ns). The packing transfer function
-  is in the model. The counter-rotating image is suppressed by the packing and by the 8-counter ring:
-  ≤ 0.1 % residual on noiseless synthetic data at 9 T with K = 3 %.
+  is in the model. At high field the packing suppresses the counter-rotating image (≤ 0.1 % residual on noiseless
+  synthetic data at 9 T with K = 3 %). At low field (an RRF period longer than ten packs, e.g. 740 ns at 0.01 T)
+  the pack is just `pack_ns` and nothing in the packing suppresses the image. The 8-counter ring only reduces it to
+  |C| = |Σ w_i e^(−2iφ_i)| / Σ w_i ≈ 0.35, because the real HAL phases are not 45° apart. So the model includes the
+  image (a mirror line at B − B0 ≈ −2 B0), with C(t) computed from the demodulation phases and weights
+  (`model.image_unit`). It is included at every field, and is ~0 at high field.
 * Model: A Σ f_k G_k(t) cos(2πν_k t + φ + δφ_k), G = e^(−λt) or e^(−σ²t²/2), ν_k = ν_Ag(1 + K_k),
   **K fitted directly** (its error includes the ν_Ag correlation). One common φ (δφ_k fixed at 0 unless freed).
 * K is relative to the Ag line: no correction for Ag's own shift (~+90 ppm), demagnetisation or Lorentz field.

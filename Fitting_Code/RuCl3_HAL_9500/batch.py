@@ -19,7 +19,7 @@ from pathlib import Path
 from hal9500.config import load_config
 from hal9500.io import find_run_file
 from hal9500.model import TFModel
-from hal9500.pipeline import analyse
+from hal9500.pipeline import FieldOutsideRange, analyse
 from hal9500.plots import quicklook_figure, trend_plots
 from hal9500.table import fitted, make_row, upsert
 
@@ -87,6 +87,8 @@ def main():
                 continue
             try:
                 fit_one(find_run_file(rn, cfg["data"]["dir"], cfg["data"]["pattern"]), cfg, model, args)
+            except FieldOutsideRange as e:
+                print(f"skipped: {e}")
             except Exception as e:                                       # keep going through the list
                 print(f"run {rn}: FAILED: {e}")
                 traceback.print_exc()
@@ -114,6 +116,8 @@ def main():
                     try:
                         fit_one(path, cfg, model, args)
                         new = True
+                    except FieldOutsideRange as e:
+                        print(f"skipped: {e}")
                     except Exception as e:
                         print(f"run {rn}: FAILED: {e}")
                     done[rn] = st.st_mtime

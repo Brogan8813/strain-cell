@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PATH = ROOT / "config.toml"
 
 DEFAULTS = {
-    "data": {"dir": ".", "pattern": "*_{run:04d}.root", "csv": "results/fits.csv", "plots": "results"},
+    "data": {"dir": ".", "pattern": "*_{run:04d}.root", "csv": "results/fits.csv", "plots": "results",
+             "field_range_T": [], "other_config": ""},
     "detectors": {"use": [], "t0": {}, "t0_shift_bins": 0.0, "fit_start_ns": 10.0, "fit_end_ns": 8000.0,
                   "bkg_first_bin": 500, "bkg_gap_bins": 1000},
     "rrf": {"freq_MHz": "auto", "offset_ppm": 0.0, "pack_ns": 1.0},

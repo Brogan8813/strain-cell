@@ -1,0 +1,532 @@
+"""alpha-RuCl3 on HAL-9500: fit every run and overlay all the fits.
+
+    python analyse.py            (or the VS Code Run button; settings below)
+
+Every run file in DATA is fitted with the config whose [data] field_range_T holds its header field (config.toml for
+the high-field runs, config_wtf.toml for weak TF), exactly as quicklook.py / batch.py fit it, and its row is put in
+that config's CSV (results/fits.csv, results/wtf/fits_wtf.csv).
+
+Outputs (figures/)
+    overlay_fields_<kind>.png   every high-field run on one axis, data (solid) and fit (dashed, same colour):
+                                top against B - B_Ag (mT), bottom against B / B_Ag - 1 (%), where lines whose shift
+                                scales with the field fall on top of each other
+    overlay_wtf_<kind>.png      every weak-TF run on one axis against B - B_Ag (mT), same style
+    overlay_B0_<kind>.png       every run against B - B0 (G), B0 = header field: nothing referenced to the fitted Ag
+                                line. High field and weak TF in their own panels, vertical scale set by the sample
+                                lines (B0_YSCALE; the Ag peak runs off the top); bottom panel: every run zoomed on
+                                the Ag line at full scale, so its position and size can be compared. Fitted Ag dotted
+    unscaled_overlay_<kind>.png the base-temperature (coldest) run at each field, one panel per field, all on the same
+                                B - B0 axis in G (nothing scaled by the field or referenced to Ag), raw, each panel's
+                                own full vertical scale (UNSCALED_SHAREY); data solid, fit dashed, fitted Ag dotted
+    normalised_overlay_<kind>.png   the same base-temperature runs at high field against B / B0 - 1 (%), B0 = header
+                                field: top, all overlaid (vertical scale from the sample lines, Ag runs off the top);
+                                below, one panel per field on the same axis, full scale. Weak TF left out (its lines
+                                sit at +9 % and +50 %)
+    overlay_time.png            Re of the signal in the frame rotating with each run's Ag line (phase removed),
+                                data points and fit, early times: high field on top, weak TF below
+    rates.png                   every fitted relaxation rate (lambda_Ag, sigma_s1, ...) of the high-field runs against B0
+                                (RATE_X): rate, relative width rate / (2 pi nu) in ppm, fraction; open = at a bound or
+                                line too weak (RATE_MIN_FRAC). rates_wtf.png: the same for weak TF against T.
+                                Printed as a table at the end too
+    (<kind> = re: phase-corrected Re FFT (line positions), mag: |FFT|, power: |FFT|^2)
+    quicklook_<run>.png         per run, in each config's plots folder (if QUICKLOOKS)
+FFT settings (apodisation, padding) are each config's [fft]; data and fit go through the same transform.
+"""
+import re
+import time
+from pathlib import Path
+
+import numpy as np
+
+# ------------------------------------------------------------------------------------------------- settings: data
+HERE = Path(__file__).resolve().parent
+DATA = HERE                                     # folder with the run files
+CONFIGS = ["config.toml", "config_wtf.toml"]   # each run goes to the first config whose field_range_T holds B0
+RUNS = None                                     # None = every run file in DATA; or a list, e.g. [1833, 1834]
+QUICKLOOKS = True                               # also write the per-run quick-look PNG
+
+# ---------------------------------------------------------------------------------------------- settings: display
+SPECTRA = ["re", "power"]                       # any of "re", "mag", "power": one figure each
+NORMALISE = "none"                              # "none": raw (asymmetry units); "A": each run divided by its fitted A
+FIELDS_RANGE_mT = (-60.0, 20.0)                 # B - B_Ag range, high-field overlay
+FIELDS_RANGE_PCT = (-1.2, 0.3)                  # B / B_Ag - 1 range (%), high-field overlay
+WTF_RANGE_mT = (-30.0, 30.0)                    # B - B_Ag range, weak-TF overlay (mirror line at ~ -2 B0)
+B0_RANGE_G = (-700.0, 200.0)                    # B - B0 range (G), all-runs overlay against the header field
+B0_ZOOM_G = (-60.0, 100.0)                      # B - B0 range (G) of its lower panel, zoomed on the Ag line
+B0_YSCALE = "sample"                            # "sample": y-limits from the sample lines (Ag runs off the top);
+                                                # "full": from everything, Ag included
+UNSCALED_RANGE_G = (-700.0, 200.0)              # B - B0 range (G) of unscaled_overlay: the same for every field
+NORM_RANGE_PCT = (-1.3, 0.3)                    # B / B0 - 1 range (%) of normalised_overlay (high-field runs only)
+UNSCALED_SHAREY = False                         # True: one vertical scale for all panels too
+AG_MASK_FRAC = 0.10                             # Ag region (ignored for "sample"): fitted Ag spectrum > this x peak
+RATE_X = "B0"                                   # x axis of rates.png (high field): "B0" or "T"; rates_wtf.png uses T
+RATE_MIN_FRAC = 0.02                            # rates of lines weaker than this are drawn open (not meaningful)
+TIME_RANGE_us = (0.0, 0.5)                      # overlay_time.png
+TIME_BIN_ns = 4.0                               # data points shown every TIME_BIN_ns (display only)
+SHOW = False                                    # True: also open the figures in windows
+
+import matplotlib                               # noqa: E402
+
+if not SHOW:
+    matplotlib.use("Agg")
+import matplotlib.pyplot as plt                 # noqa: E402
+from matplotlib.lines import Line2D             # noqa: E402
+
+from hal9500.config import load_config          # noqa: E402
+from hal9500.fft import spectrum                 # noqa: E402
+from hal9500.io import find_run_file, load_run  # noqa: E402
+from hal9500.model import TFModel               # noqa: E402
+from hal9500.pipeline import analyse            # noqa: E402
+from hal9500.plots import fmt_T, quicklook_figure  # noqa: E402
+from hal9500.table import make_row, upsert      # noqa: E402
+
+KIND_LABEL = {"re": "Re FFT, phase corrected", "mag": "|FFT|", "power": "power |FFT|²"}
+
+
+# ------------------------------------------------------------------------------------------------- fitting
+def run_numbers(cfg):
+    """RUNS, or every file in DATA matching [data] pattern."""
+    if RUNS is not None:
+        return list(RUNS)
+    pat = cfg["data"]["pattern"]
+    rx = re.escape(pat).replace(r"\*", ".*").replace(r"\{run:04d\}", r"(\d+)")
+    return sorted({int(m[1]) for p in DATA.glob(pat.replace("{run:04d}", "*")) if (m := re.fullmatch(rx, p.name))})
+
+
+def config_for(B0, cfgs):
+    for name, cfg in cfgs:
+        rng = cfg["data"].get("field_range_T") or []
+        if len(rng) != 2 or rng[0] <= B0 <= rng[1]:
+            return name, cfg
+    return None, None
+
+
+def fit_all():
+    cfgs = [(name, load_config(HERE / name)) for name in CONFIGS]
+    models = {name: TFModel(cfg["model"]) for name, cfg in cfgs}
+    out = []
+    for num in run_numbers(cfgs[0][1]):
+        try:
+            run = load_run(find_run_file(num, DATA, cfgs[0][1]["data"]["pattern"]))
+        except FileNotFoundError as e:
+            print(e)
+            continue
+        name, cfg = config_for(run.B0, cfgs)
+        if cfg is None:
+            print(f"run {num}: B0 = {run.B0:g} T is in no config's field_range_T: skipped")
+            continue
+        t0 = time.perf_counter()
+        an = analyse(run, cfg, models[name])
+        an.cfg = cfg                              # FFT settings, for the Ag region of overlay_B0
+        upsert(cfg["data"]["csv"], make_row(an.data, an.result, an.model))
+        if QUICKLOOKS:
+            quicklook_figure(an, Path(cfg["data"]["plots"]) / f"quicklook_{run.run}.png", cfg["fft"])
+        out.append((name, an))
+        r = an.result
+        lines = "  ".join(f"{c}: {r.derived[f'dB_{c}'][0] - r.derived['dB_' + an.model.ref][0]:+7.2f} mT "
+                          f"f={r.derived[f'f_{c}'][0]:.3f}" for c in an.model.comp_names() if c != an.model.ref)
+        print(f"run {run.run}  {run.B0:6.3f} T  {fmt_T(run.T):>9s}  [{name}]  chi2r = {r.chi2_red:.3f}"
+              f"{'' if r.valid else '  NOT VALID'}{'  AT LIMIT: ' + ' '.join(sorted(r.at_limit)) if r.at_limit else ''}"
+              f"   {lines}   ({time.perf_counter() - t0:.1f} s)", flush=True)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- figures
+def colours(n):
+    """plasma without its pale end (as the KYbSe2 overlays)."""
+    return [plt.get_cmap("plasma")(x) for x in np.linspace(0.0, 0.78, max(n, 2))][:n]
+
+
+def y_of(spec, kind, A):
+    y = {"re": spec.re, "mag": spec.mag, "power": spec.mag ** 2}[kind]
+    if NORMALISE == "A":
+        y = y / (A ** 2 if kind == "power" else A)
+    return y
+
+
+def ag_offset_mT(an):
+    """(B_Ag - B0) in mT and B_Ag in T, from the fit."""
+    ref = an.model.ref
+    return an.result.derived[f"dB_{ref}"][0], an.result.derived[f"B_{ref}"][0]
+
+
+def label(an):
+    return f"{an.data.B0:g} T, {fmt_T(an.data.T)} (run {an.data.run})"
+
+
+def style_legend(ax, handles):
+    proxies = [Line2D([], [], color="0.6", lw=2.2, alpha=0.6, label="data"),
+               Line2D([], [], color="0.3", lw=1.2, ls="--", label="fit, same transform")]
+    ax.legend(handles=handles + proxies, fontsize=8, frameon=False, loc="upper left")
+
+
+def ylabel(kind):
+    return KIND_LABEL[kind] + (" / A" if NORMALISE == "A" and kind != "power" else
+                               " / A²" if NORMALISE == "A" else " (asymmetry units)")
+
+
+def plot_fields(ans, kind, path):
+    ans = sorted(ans, key=lambda a: (a.data.B0, a.data.T or 0))
+    cols = colours(len(ans))
+    fig, axes = plt.subplots(2, 1, figsize=(11, 9), layout="constrained")
+    handles = []
+    for an, c in zip(ans, cols):
+        off, B_ag = ag_offset_mT(an)
+        A = an.result.values["A"]
+        for ax, scale, rng in ((axes[0], 1.0, FIELDS_RANGE_mT), (axes[1], 100.0 / (B_ag * 1e3), FIELDS_RANGE_PCT)):
+            for sp, ls, lw, al in ((an.spec, "-", 2.2, 0.55), (an.spec_fit, "--", 1.2, 1.0)):
+                x = (sp.dB_mT - off) * scale
+                k = (x >= rng[0]) & (x <= rng[1])
+                h, = ax.plot(x[k], y_of(sp, kind, A)[k], ls=ls, lw=lw, alpha=al, color=c)
+        handles.append(Line2D([], [], color=c, lw=2.2, label=label(an)))
+    axes[0].set_xlabel(r"$B - B_\mathrm{Ag}$ (mT)")
+    axes[0].set_xlim(FIELDS_RANGE_mT)
+    axes[1].set_xlabel(r"$B / B_\mathrm{Ag} - 1$ (%)")
+    axes[1].set_xlim(FIELDS_RANGE_PCT)
+    axes[0].set_title("against the shift from the fitted Ag line", fontsize=10)
+    axes[1].set_title("against the relative shift: lines with K independent of field overlap", fontsize=10)
+    for ax in axes:
+        ax.axvline(0, color="0.5", lw=0.8)
+        ax.axhline(0, color="0.8", lw=0.6)
+        ax.set_ylabel(ylabel(kind))
+        ax.grid(alpha=0.3)
+    style_legend(axes[0], handles)
+    fig.suptitle(f"alpha-RuCl3, HAL-9500, high field: {KIND_LABEL[kind]}, data and fit of every run "
+                 f"({'normalised by A' if NORMALISE == 'A' else 'raw, nothing normalised'})", fontsize=11)
+    save(fig, path)
+
+
+def plot_wtf(ans, kind, path):
+    ans = sorted(ans, key=lambda a: (a.data.T or 0, a.data.run))
+    cols = colours(len(ans))
+    fig, ax = plt.subplots(figsize=(11, 5.5), layout="constrained")
+    handles = []
+    for an, c in zip(ans, cols):
+        off, _ = ag_offset_mT(an)
+        A = an.result.values["A"]
+        for sp, ls, lw, al in ((an.spec, "-", 2.2, 0.55), (an.spec_fit, "--", 1.2, 1.0)):
+            x = sp.dB_mT - off
+            k = (x >= WTF_RANGE_mT[0]) & (x <= WTF_RANGE_mT[1])
+            ax.plot(x[k], y_of(sp, kind, A)[k], ls=ls, lw=lw, alpha=al, color=c)
+        handles.append(Line2D([], [], color=c, lw=2.2, label=label(an)))
+    ax.axvline(0, color="0.5", lw=0.8)
+    ax.axhline(0, color="0.8", lw=0.6)
+    ax.set_xlim(WTF_RANGE_mT)
+    ax.set_xlabel(r"$B - B_\mathrm{Ag}$ (mT)   (the line near $-2B_0$ is the counter-rotating image, in the fit too)")
+    ax.set_ylabel(ylabel(kind))
+    ax.grid(alpha=0.3)
+    style_legend(ax, handles)
+    ax.set_title(f"alpha-RuCl3, HAL-9500, weak TF: {KIND_LABEL[kind]}, data and fit of every run", fontsize=11)
+    save(fig, path)
+
+
+def ag_mask(an):
+    """True where the fitted Ag component (with its image) is above AG_MASK_FRAC of its own peak, on the same
+    frequency grid as an.spec (same transform as the data)."""
+    d, r, m = an.data, an.result, an.model
+    p = [r.values[n] for n in m.names]
+    z_ag = m.components(p, d.t, d.nu_rrf, d.n_pack, d.bin_us, d.image)[m.comp_names().index(m.ref)]
+    fc = an.cfg["fft"]
+    a = np.abs(spectrum(d.t, z_ag, d.nu_rrf, d.B0, fc["apodization"], fc["pad_pow2"], r.values["phi"], d.pack_us).F)
+    return a > AG_MASK_FRAC * a.max()
+
+
+def plot_B0_panel(ax, ans, kind, rng, sample_scale):
+    """Data (solid) and fit (dashed) of `ans` against B - B0 (G), fitted Ag of each run dotted. With sample_scale
+    the y-limits come from the points outside each run's Ag region, so the Ag peak runs off the top."""
+    handles, lo, hi = [], 0.0, 0.0
+    for an, c in zip(ans, colours(len(ans))):
+        off, _ = ag_offset_mT(an)
+        A = an.result.values["A"]
+        f_ag = an.result.derived[f"f_{an.model.ref}"][0]
+        keep = ~ag_mask(an) if sample_scale else None
+        for sp, ls, lw, al in ((an.spec, "-", 2.2, 0.55), (an.spec_fit, "--", 1.2, 1.0)):
+            x, y = sp.dB_mT * 10.0, y_of(sp, kind, A)
+            k = (x >= rng[0]) & (x <= rng[1])
+            ax.plot(x[k], y[k], ls=ls, lw=lw, alpha=al, color=c)
+            kk = k & keep if sample_scale else k
+            if kk.any():
+                lo, hi = min(lo, y[kk].min()), max(hi, y[kk].max())
+        ax.axvline(off * 10.0, color=c, lw=0.9, ls=":")
+        handles.append(Line2D([], [], color=c, lw=2.2,
+                              label=f"{label(an)}: Ag {off * 10:+.1f} G, A f_Ag = {A * f_ag:.3f}"))
+    ax.axvline(0, color="0.4", lw=0.9)
+    ax.axhline(0, color="0.8", lw=0.6)
+    ax.set_xlim(rng)
+    pad = 0.08 * (hi - lo)
+    ax.set_ylim(lo - pad if lo < 0 else 0.0, hi + pad)
+    ax.set_xlabel(r"$B - B_0$ (G),  $B_0$ = header field (magnet set point)")
+    ax.set_ylabel(ylabel(kind))
+    ax.grid(alpha=0.3)
+    style_legend(ax, handles)
+
+
+def plot_B0(high, low, kind, path):
+    """Runs against B - B0 (G), B0 = header field, raw: high field and weak TF in their own panels (vertical scale
+    from the sample lines if B0_YSCALE = "sample"), then every run zoomed on the Ag line at full scale."""
+    key = lambda a: (a.data.B0, a.data.T or 0)            # noqa: E731
+    groups = [(t, sorted(g, key=key)) for t, g in (("high field", high), ("weak TF", low)) if g]
+    sample = B0_YSCALE == "sample"
+    fig, axes = plt.subplots(len(groups) + 1, 1, figsize=(11, 4.6 * (len(groups) + 1)), layout="constrained")
+    note = (f"; vertical scale set by the sample lines, Ag peak runs off the top (Ag region = where the fitted Ag "
+            f"component is above {AG_MASK_FRAC:.0%} of its peak)") if sample else ""
+    for ax, (title, ans) in zip(axes, groups):
+        plot_B0_panel(ax, ans, kind, B0_RANGE_G, sample)
+        ax.set_title(f"{title}{note}; dotted: fitted Ag line of each run", fontsize=9.5)
+    plot_B0_panel(axes[-1], sorted(high + low, key=key), kind, B0_ZOOM_G, False)
+    axes[-1].set_title("every run, zoom on the Ag line, full scale", fontsize=9.5)
+    fig.suptitle(f"alpha-RuCl3, HAL-9500: {KIND_LABEL[kind]} against the header field, data and fit of every run "
+                 f"({'normalised by A' if NORMALISE == 'A' else 'raw, nothing normalised'})", fontsize=11)
+    save(fig, path)
+
+
+def base_runs(ans):
+    """Coldest run at each header field, by field."""
+    best = {}
+    for an in ans:
+        key = round(an.data.B0, 3)
+        if key not in best or (an.data.T or 0) < (best[key].data.T or 0):
+            best[key] = an
+    return [best[k] for k in sorted(best)]
+
+
+def plot_unscaled(ans, kind, path):
+    """One panel per field (base-temperature run), the same B - B0 axis in G for all, raw."""
+    runs = base_runs(ans)
+    if not runs:
+        return
+    fig, axes = plt.subplots(len(runs), 1, figsize=(11, 2.6 * len(runs) + 1), layout="constrained", sharex=True,
+                             sharey=UNSCALED_SHAREY, squeeze=False)
+    for ax, an, c in zip(axes[:, 0], runs, colours(len(runs))):
+        off, _ = ag_offset_mT(an)
+        A = an.result.values["A"]
+        for sp, ls, lw, al, lab in ((an.spec, "-", 2.0, 0.6, "data"), (an.spec_fit, "--", 1.2, 1.0, "fit")):
+            x = sp.dB_mT * 10.0
+            k = (x >= UNSCALED_RANGE_G[0]) & (x <= UNSCALED_RANGE_G[1])
+            ax.plot(x[k], y_of(sp, kind, A)[k], ls=ls, lw=lw, alpha=al, color=c if lab == "data" else "0.15",
+                    label=lab)
+        ax.axvline(off * 10.0, color=c, lw=1.0, ls=":", label=f"fitted Ag, {off * 10:+.1f} G")
+        ax.axvline(0, color="0.4", lw=0.9)
+        ax.axhline(0, color="0.8", lw=0.6)
+        ax.grid(alpha=0.3)
+        ax.set_ylabel(KIND_LABEL[kind], fontsize=8)
+        ax.set_title(f"{label(an)}   chi2/ndf = {an.result.chi2_red:.3f}", fontsize=9.5, loc="left")
+        ax.legend(fontsize=8, frameon=False, loc="upper left")
+    axes[-1, 0].set_xlim(UNSCALED_RANGE_G)
+    axes[-1, 0].set_xlabel(r"$B - B_0$ (G),  $B_0$ = header field (magnet set point)")
+    fig.suptitle(f"alpha-RuCl3, HAL-9500: {KIND_LABEL[kind]} at base temperature, one field per panel, same "
+                 f"B - B0 scale (G) for all ({'normalised by A' if NORMALISE == 'A' else 'raw, nothing normalised'})",
+                 fontsize=11)
+    save(fig, path)
+
+
+def plot_normalised(ans, kind, path):
+    """Base-temperature high-field runs against B / B0 - 1 (%): all overlaid, then one panel per field."""
+    runs = base_runs(ans)
+    if not runs:
+        return
+    cols = colours(len(runs))
+    fig, axes = plt.subplots(len(runs) + 1, 1, figsize=(11, 2.6 * len(runs) + 5), layout="constrained", sharex=True,
+                             gridspec_kw={"height_ratios": [2.2] + [1] * len(runs)})
+    lo, hi, handles = 0.0, 0.0, []
+    for i, (an, c) in enumerate(zip(runs, cols)):
+        off, _ = ag_offset_mT(an)
+        A = an.result.values["A"]
+        keep = ~ag_mask(an)
+        scale = 0.1 / an.data.B0                          # mT -> % of B0
+        for sp, ls, lw, al in ((an.spec, "-", 2.0, 0.6), (an.spec_fit, "--", 1.2, 1.0)):
+            x, y = sp.dB_mT * scale, y_of(sp, kind, A)
+            k = (x >= NORM_RANGE_PCT[0]) & (x <= NORM_RANGE_PCT[1])
+            axes[0].plot(x[k], y[k], ls=ls, lw=lw, alpha=al, color=c)
+            axes[i + 1].plot(x[k], y[k], ls=ls, lw=lw, alpha=al, color=c if ls == "-" else "0.15",
+                             label="data" if ls == "-" else "fit")
+            if (k & keep).any():
+                lo, hi = min(lo, y[k & keep].min()), max(hi, y[k & keep].max())
+        for ax in (axes[0], axes[i + 1]):
+            ax.axvline(off * scale, color=c, lw=1.0, ls=":")
+        handles.append(Line2D([], [], color=c, lw=2.2, label=f"{label(an)}: Ag {off * scale:+.3f} %"))
+        axes[i + 1].set_title(f"{label(an)}   chi2/ndf = {an.result.chi2_red:.3f}   fitted Ag (dotted) "
+                              f"{off * scale:+.3f} %", fontsize=9.5, loc="left")
+        axes[i + 1].legend(fontsize=8, frameon=False, loc="upper left")
+    pad = 0.08 * (hi - lo)
+    axes[0].set_ylim(lo - pad if lo < 0 else 0.0, hi + pad)
+    style_legend(axes[0], handles)
+    axes[0].set_title("all fields overlaid; vertical scale set by the sample lines (Ag peak runs off the top)",
+                      fontsize=9.5, loc="left")
+    for ax in axes:
+        ax.axvline(0, color="0.4", lw=0.9)
+        ax.axhline(0, color="0.8", lw=0.6)
+        ax.grid(alpha=0.3)
+        ax.set_ylabel(KIND_LABEL[kind], fontsize=8)
+    axes[-1].set_xlim(NORM_RANGE_PCT)
+    axes[-1].set_xlabel(r"$B / B_0 - 1$ (%),  $B_0$ = header field (magnet set point)")
+    fig.suptitle(f"alpha-RuCl3, HAL-9500: {KIND_LABEL[kind]} at base temperature against B / B0 - 1 "
+                 f"({'normalised by A' if NORMALISE == 'A' else 'raw, nothing normalised'})", fontsize=11)
+    save(fig, path)
+
+
+def ag_table(ans):
+    print("\n=== Ag line of every run (B0 = header field; A f_Ag = Ag amplitude in asymmetry units)")
+    for an in sorted(ans, key=lambda a: (a.data.B0, a.data.T or 0)):
+        r, ref = an.result, an.model.ref
+        dB, ddB = r.derived[f"dB_{ref}"]
+        f, df = r.derived[f"f_{ref}"]
+        lam = r.values[an.model.rate_name(ref)]
+        A = r.values["A"]
+        print(f"run {an.data.run}  {an.data.B0:6.3f} T  {fmt_T(an.data.T):>9s}:  B_Ag - B0 = {dB * 10:+7.2f} +- "
+              f"{ddB * 10:.2f} G ({dB * 1e-3 / an.data.B0 * 1e6:+7.0f} ppm)   f_Ag = {f:.3f} +- {df:.3f}   "
+              f"A = {A:.3f}   A f_Ag = {A * f:.4f}   rate_Ag = {lam:.3f} /us")
+
+
+def rate_rows(an):
+    """Per component of one fit: (name, rate name, rate, error, relative width ppm and its error, f, flag).
+    Relative width = rate / (2 pi nu_k): the rms of a Gaussian line (sigma), the HWHM of a Lorentzian one (lambda), in
+    ppm of the line's own field, so a width that scales with B is flat. flag: 'AT LIMIT' (rate on a bound: value and
+    error meaningless), 'weak' (f < RATE_MIN_FRAC: rate not determined), else ''."""
+    r, m = an.result, an.model
+    out = []
+    for c in m.comp_names():
+        rn = m.rate_name(c)
+        nu = r.derived[f"nu_{c}"][0]
+        f = r.derived[f"f_{c}"][0]
+        flag = "AT LIMIT" if rn in r.at_limit else "weak" if f < RATE_MIN_FRAC else ""
+        out.append((c, rn, r.values[rn], r.errors[rn], r.values[rn] / (2 * np.pi * nu) * 1e6,
+                    r.errors[rn] / (2 * np.pi * nu) * 1e6, f, flag))
+    return out
+
+
+def rate_table(ans):
+    """Every fitted relaxation rate (lambda for exp lines, sigma for gauss lines) of every run."""
+    print("\n=== relaxation rates (us^-1) and relative widths (ppm of the line's field: rms for sigma, HWHM for lambda)")
+    for an in sorted(ans, key=lambda a: (a.data.B0, a.data.T or 0)):
+        parts = [f"{rn} = {v:7.3f} +- {e:6.3f} ({w:5.0f} ppm, f = {f:.3f}){' ' + flag if flag else ''}"
+                 for c, rn, v, e, w, we, f, flag in rate_rows(an)]
+        print(f"run {an.data.run}  {an.data.B0:6.3f} T  {fmt_T(an.data.T):>9s}:  " + "   ".join(parts))
+
+
+def plot_rates(ans, path, x="B0"):
+    """Every fitted relaxation rate against the header field (x = "B0") or the temperature (x = "T"): the rate itself,
+    the relative width rate / (2 pi nu) in ppm, and the line's fraction (says whether its rate means anything).
+    Open markers: rate at a bound or line weaker than RATE_MIN_FRAC. With x = "T", one curve per field."""
+    if not ans:
+        return
+    xv = (lambda a: a.data.B0) if x == "B0" else (lambda a: a.data.T or np.nan)      # noqa: E731
+    group = (lambda a: "") if x == "B0" else (lambda a: f", {a.data.B0:g} T")         # noqa: E731
+    names = ans[0].model.comp_names()
+    fig, axes = plt.subplots(3, 1, figsize=(10, 10), layout="constrained", sharex=True,
+                             gridspec_kw={"height_ratios": [1.2, 1.2, 0.8]})
+    markers = "osD^v<>p"
+    for j, c in enumerate(names):
+        for g in sorted({group(a) for a in ans}):
+            sel = sorted((a for a in ans if group(a) == g), key=xv)
+            rows = [next(row for row in rate_rows(a) if row[0] == c) for a in sel]
+            X = np.array([xv(a) for a in sel])
+            ok = np.array([not row[7] for row in rows])
+            col = f"C{j}"
+            rn = rows[0][1]
+            lab = f"{c}: {rn} ({'rms' if rn.startswith('sigma') else 'HWHM'}){g}"
+            for ax, iv, ie in ((axes[0], 2, 3), (axes[1], 4, 5)):
+                v = np.array([row[iv] for row in rows])
+                e = np.array([row[ie] for row in rows])
+                ax.plot(X, v, "-", color=col, lw=0.8, alpha=0.5)
+                ax.errorbar(X[ok], v[ok], e[ok], fmt=markers[j % len(markers)], color=col, ms=6, capsize=3,
+                            label=lab if ax is axes[0] else None)
+                ax.plot(X[~ok], v[~ok], markers[j % len(markers)], color=col, ms=7, mfc="none")
+            f = np.array([row[6] for row in rows])
+            axes[2].plot(X, f, markers[j % len(markers)] + "-", color=col, ms=5, lw=0.8)
+            for xx, v, row in zip(X, [row[2] for row in rows], rows):
+                if row[7]:
+                    axes[0].annotate(row[7], (xx, v), textcoords="offset points", xytext=(5, 3), fontsize=7,
+                                     color=col)
+    axes[0].set_ylabel(r"rate ($\mu$s$^{-1}$)")
+    axes[0].set_title("fitted relaxation rates (open: at a bound or line weaker than "
+                      f"{RATE_MIN_FRAC:g}: value meaningless)", fontsize=9.5, loc="left")
+    axes[0].legend(fontsize=8, frameon=False)
+    axes[1].set_ylabel("relative width (ppm of the line's field)")
+    axes[1].set_title(r"rate / ($2\pi\nu$): flat if the width scales with the field", fontsize=9.5, loc="left")
+    axes[1].set_yscale("log")
+    axes[2].set_ylabel("fraction f")
+    axes[2].axhline(RATE_MIN_FRAC, color="0.6", lw=0.8, ls=":")
+    axes[2].set_xlabel("B0 (T), header field" if x == "B0" else "T (K)")
+    if x == "T":
+        axes[2].set_xscale("log")
+    for ax in axes:
+        ax.grid(alpha=0.3)
+    fig.suptitle("alpha-RuCl3, HAL-9500: relaxation rates of every line, every run", fontsize=11)
+    save(fig, path)
+
+
+def ag_frame(an, t, z):
+    """Signal in the frame rotating with the fitted Ag line, fitted phase removed."""
+    d, r = an.data, an.result
+    return z * np.exp(-1j * (2 * np.pi * (r.values["nu_ref"] - d.nu_rrf) * t + np.deg2rad(r.values["phi"])))
+
+
+def plot_time(groups, path):
+    groups = [(title, ans) for title, ans in groups if ans]
+    if not groups:
+        return
+    fig, axes = plt.subplots(len(groups), 1, figsize=(11, 4.5 * len(groups)), layout="constrained", squeeze=False)
+    for ax, (title, ans) in zip(axes[:, 0], groups):
+        ans = sorted(ans, key=lambda a: (a.data.B0, a.data.T or 0))
+        handles = []
+        for an, c in zip(ans, colours(len(ans))):
+            d = an.data
+            p = [an.result.values[n] for n in an.model.names]
+            A = an.result.values["A"] if NORMALISE == "A" else 1.0
+            nb = max(1, int(round(TIME_BIN_ns / (d.pack_us * 1e3))))
+            m = len(d.t) // nb * nb
+            tb = d.t[:m].reshape(-1, nb).mean(1)
+            zb = ag_frame(an, d.t, d.z)[:m].reshape(-1, nb).mean(1)
+            k = (tb >= TIME_RANGE_us[0]) & (tb <= TIME_RANGE_us[1])
+            ax.plot(tb[k], zb.real[k] / A, "o", ms=2.5, color=c, alpha=0.6)
+            tf = np.linspace(max(TIME_RANGE_us[0], d.t[0]), min(TIME_RANGE_us[1], d.t[-1]), 2000)
+            img = None if d.image is None else np.interp(tf, d.t, d.image.real) + 1j * np.interp(tf, d.t, d.image.imag)
+            zf = an.model(p, tf, d.nu_rrf, d.n_pack, d.bin_us, img)
+            ax.plot(tf, ag_frame(an, tf, zf).real / A, "-", lw=1.3, color=c)
+            handles.append(Line2D([], [], color=c, marker="o", lw=1.3, label=label(an)))
+        ax.axhline(0, color="0.8", lw=0.6)
+        ax.set_xlim(TIME_RANGE_us)
+        ax.set_xlabel("t (us)")
+        ax.set_ylabel("Re asymmetry, Ag frame" + (" / A" if NORMALISE == "A" else ""))
+        ax.set_title(f"{title}: points = data ({TIME_BIN_ns:g} ns bins), lines = fit", fontsize=10)
+        ax.grid(alpha=0.3)
+        ax.legend(handles=handles, fontsize=8, frameon=False, loc="upper right")
+    fig.suptitle("alpha-RuCl3, HAL-9500: signal in the frame rotating with each run's Ag line", fontsize=11)
+    save(fig, path)
+
+
+def save(fig, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    print("saved", path)
+    if not SHOW:
+        plt.close(fig)
+
+
+def main():
+    t_start = time.time()
+    fits = fit_all()
+    high = [an for name, an in fits if name == CONFIGS[0]]
+    low = [an for name, an in fits if name != CONFIGS[0]]
+    fig_dir = HERE / "figures"
+    for kind in SPECTRA:
+        if high:
+            plot_fields(high, kind, fig_dir / f"overlay_fields_{kind}.png")
+        if low:
+            plot_wtf(low, kind, fig_dir / f"overlay_wtf_{kind}.png")
+        plot_B0(high, low, kind, fig_dir / f"overlay_B0_{kind}.png")
+        plot_unscaled(high + low, kind, fig_dir / f"unscaled_overlay_{kind}.png")
+        plot_normalised(high, kind, fig_dir / f"normalised_overlay_{kind}.png")
+    plot_time([("high field", high), ("weak TF", low)], fig_dir / "overlay_time.png")
+    plot_rates(high, fig_dir / "rates.png", RATE_X)
+    plot_rates(low, fig_dir / "rates_wtf.png", "T")
+    ag_table(high + low)
+    rate_table(high + low)
+    print(f"done in {time.time() - t_start:.0f} s")
+    if SHOW:
+        plt.show()
+
+
+if __name__ == "__main__":
+    main()
