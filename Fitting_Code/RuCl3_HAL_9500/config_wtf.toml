@@ -47,7 +47,7 @@ range_mT = [-60.0, 60.0]           # B - B0 window plotted
 
 [fit]
 minos = false                      # MINOS errors (slower); Hesse errors otherwise
-ag_search_mT = 2.0                 # auto start for nu_Ag: |FFT| maximum within +-this of gamma_mu * B0
+ag_search_mT = 2.0                 # auto start for nu_Ag: |FFT| maximum within +-this of the expected Ag (gamma_mu*B0*(1+offset_ppm))
 peak_search_ppm = 1000000.0        # auto start for K: chi2 scan over +-this (weak TF: internal fields ~ B0)
 two_stage = true                   # first fit with sample K and rates fixed, then free everything
 

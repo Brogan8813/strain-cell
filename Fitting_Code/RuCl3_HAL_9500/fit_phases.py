@@ -2,7 +2,7 @@
 
     python fit_phases.py RUN [--config config.toml] [--data-dir DIR] [--write]
 
-Steps (see hal9500/pipeline.py): FFT phase at the Ag peak per counter -> combined fit of the configured
+Steps (see hal9500/pipeline.py): FFT phase at its tallest point per counter -> combined fit of the configured
 model -> per-counter refit with only A and phi free. Prints phases, per-counter asymmetries and chi2.
 --write stores them as [phases."<B0>"] in the config, used for every run at that field (+- match_tol_T).
 

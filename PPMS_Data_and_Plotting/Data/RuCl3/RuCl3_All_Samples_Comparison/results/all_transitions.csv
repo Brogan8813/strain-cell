@@ -1,0 +1,88 @@
+sample,batch,technique,quantity,branch,field_T,T_K,rel_strength,confidence,kind,note,confirmed_by_other_sweep,shown_in_map
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d2M/dH2 max (onset of steep rise),1.8 K,6.29,1.8,1.0,strong,field-induced,onset 6.29 T; dM/dH still rising at 6.69 T -> H_c >= sweep max,False,True
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,7.08,0.991,strong,magnetic order,TB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_ZFCW_01-04-25_00001.dat; SG window 1.62 K,True,True
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.24,0.976,strong,magnetic order,TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat; SG window 1.63 K,True,True
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,FCC,0.1,10.18,0.026,marginal,magnetic order,TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat; SNR 6.6 vs local noise; height 2.6% of T_N peak,False,False
+TB001-2X3 0.9mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,7.38,0.371,strong,magnetic order,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_ZFCW_02-04-25.dat; SG window 1.61 K,True,True
+TB001-2X3 0.9mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.56,0.297,weak,magnetic order,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat; SG window 1.62 K,True,True
+TB001-2X3 0.9mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,10.32,0.897,strong,magnetic order,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_ZFCW_02-04-25.dat; SG window 1.61 K,True,True
+TB001-2X3 0.9mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,10.48,0.731,strong,magnetic order,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat; SG window 1.62 K,True,True
+TB001-crystal2 1.8mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,7.2,0.899,strong,magnetic order,TB001_RuCl3_second_stage_crystal2_MvT_ZFCW_0p1T_1p8_mg_31-03-25.dat; SG window 1.61 K,True,True
+TB001-crystal2 1.8mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.38,0.893,strong,magnetic order,TB001_RuCl3_second_stage_crystal2_MvT_FCC__0p1T_1p8_mg_31-03-25.dat; SG window 1.62 K,True,True
+TB001-crystal2 1.8mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,10.06,0.086,marginal,magnetic order,TB001_RuCl3_second_stage_crystal2_MvT_ZFCW_0p1T_1p8_mg_31-03-25.dat; SG window 1.61 K,True,True
+TB001-crystal2 1.8mg,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,10.3,0.081,marginal,magnetic order,TB001_RuCl3_second_stage_crystal2_MvT_FCC__0p1T_1p8_mg_31-03-25.dat; SG window 1.62 K,True,True
+TB001X1 Jan25 VSM,TB001,heat capacity PPMS,C/T peak,0 T 3-300 K,0.0,7.34,0.921,strong,magnetic order,0 T 3-300 K,True,True
+TB001X1 Jan25 VSM,TB001,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,7.36,0.964,strong,magnetic order,27-01-2025_RUCL3_TB001_0.1T_FCC.dat; SG window 0.80 K,True,True
+TB001X1 Jan25 VSM,TB001,heat capacity PPMS,C/T peak,0 T fine (2.9-15 K),0.0,7.38,0.9,strong,magnetic order,0 T fine (2.9-15 K),True,True
+TB001X1 Jan25 VSM,TB001,magnetometry PPMS-VSM,d(chiT)/dT peak,FCW,0.1,7.51,0.965,strong,magnetic order,27-01-2025_RUCL3_TB001_0.1T_00002FCW.dat; SG window 0.80 K,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.01,7.46,0.932,strong,magnetic order,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC.dat; SG window 1.74 K,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.01,7.6,0.953,strong,magnetic order,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW_00003.dat; SG window 0.80 K,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.58,0.956,strong,magnetic order,RuCl3_TB001X1_11112026_FCC.dat; SG window 0.80 K,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.58,0.961,strong,magnetic order,TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat; SG window 0.80 K,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,0.1,7.6,0.958,strong,magnetic order,RuCl3_TB001X1_11112026_FCW.dat; SG window 0.80 K,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,0.1,7.6,0.96,strong,magnetic order,TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat; SG window 0.80 K,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,FCC,0.1,10.9,0.012,marginal,magnetic order,RuCl3_TB001X1_11112026_FCC.dat; SNR 5.4 vs local noise; height 1.2% of T_N peak,False,False
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.49,0.981,strong,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCC_00001.dat; SG window 1.73 K,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT peak,FCW,0.1,7.64,0.989,strong,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCW.dat; SG window 0.80 K,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,7.65,0.988,strong,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW_2.dat; SG window 0.80 K,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,0.1,7.68,0.976,strong,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW.dat; SG window 1.69 K,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,ZFCW,0.1,10.46,0.025,marginal,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW.dat; SNR 4.0 vs local noise; height 2.5% of T_N peak,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,FCW,0.1,10.46,0.023,marginal,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCW.dat; SNR 5.8 vs local noise; height 2.3% of T_N peak,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,FCC,0.1,10.47,0.026,marginal,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCC_00001.dat; SNR 4.0 vs local noise; height 2.6% of T_N peak,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(chiT)/dT bump above smooth bkg,ZFCW,0.1,10.47,0.022,marginal,magnetic order,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW_2.dat; SNR 5.8 vs local noise; height 2.2% of T_N peak,True,True
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,7.26,0.899,strong,magnetic order,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SG window 0.80 K,False,True
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,10.32,0.173,weak,magnetic order,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SG window 0.80 K,False,False
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,15.54,0.116,weak,magnetic order,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SG window 0.80 K,False,False
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,16.58,0.13,weak,magnetic order,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SG window 0.80 K,False,False
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,17.66,0.18,weak,magnetic order,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SG window 0.80 K,False,False
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,7.21,0.88,strong,magnetic order,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SG window 0.80 K,False,True
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,10.05,0.079,marginal,magnetic order,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SG window 0.80 K,False,False
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,13.61,0.045,marginal,magnetic order,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SG window 0.80 K,False,False
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,15.69,0.057,marginal,magnetic order,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SG window 0.80 K,False,False
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(chiT)/dT peak,FCC,0.1,16.47,0.073,marginal,magnetic order,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SG window 0.80 K,False,False
+TB005-2X1 88.1mg,TB005,magnetometry MPMS3,d(chiT)/dT peak,FCC,0.1,7.36,0.98,strong,magnetic order,RuCl3_TB005-2X1_11112026_FCC.dat; SG window 0.80 K,True,True
+TB005-2X1 88.1mg,TB005,magnetometry MPMS3,d(chiT)/dT peak,FCW,0.1,7.44,0.983,strong,magnetic order,RuCl3_TB005-2X1_11112026_FCW_00001.dat; SG window 0.80 K,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,5.56,0.202,weak,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat; H||ab,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,ZFCW,7.0,5.79,0.266,weak,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW-7T.dat; H||ab,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,11.8,0.062,marginal,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat; H||ab,False,False
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,13.38,0.07,marginal,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat; H||ab,False,False
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,14.9,0.248,weak,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat; H||ab,False,False
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,15.96,0.085,marginal,magnetic order (field),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat; H||ab,False,False
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,7.0,4.78,0.248,weak,magnetic order (field),TB001X1_chiVTvH_10112026_7T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,7.0,4.78,0.249,weak,magnetic order (field),TB001X1_chiVTvH_10112026_7T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,6.75,5.28,0.268,weak,magnetic order (field),TB001X1_chiVTvH_10112026_6p75T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,6.75,5.3,0.269,weak,magnetic order (field),TB001X1_chiVTvH_10112026_6p75T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,6.5,5.66,0.322,strong,magnetic order (field),TB001X1_chiVTvH_10112026_6p5T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,6.5,5.66,0.321,strong,magnetic order (field),TB001X1_chiVTvH_10112026_6p5T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,6.0,6.16,0.433,strong,magnetic order (field),TB001X1_chiVTvH_10112026_6T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,6.0,6.16,0.426,strong,magnetic order (field),TB001X1_chiVTvH_10112026_6T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,5.0,6.86,0.564,strong,magnetic order (field),TB001X1_chiVTvH_10112026_5T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,5.0,6.86,0.562,strong,magnetic order (field),TB001X1_chiVTvH_10112026_5T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,4.0,7.18,0.642,strong,magnetic order (field),TB001X1_chiVTvH_10112026_4T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,4.0,7.18,0.637,strong,magnetic order (field),TB001X1_chiVTvH_10112026_4T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,3.0,7.34,0.674,strong,magnetic order (field),TB001X1_chiVTvH_10112026_3T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,3.0,7.36,0.665,strong,magnetic order (field),TB001X1_chiVTvH_10112026_3T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,2.0,7.44,0.699,strong,magnetic order (field),TB001X1_chiVTvH_10112026_2T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,2.0,7.46,0.687,strong,magnetic order (field),TB001X1_chiVTvH_10112026_2T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,1.0,7.54,0.841,strong,magnetic order (field),TB001X1_chiVTvH_10112026_1T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCW,1.0,7.56,0.835,strong,magnetic order (field),TB001X1_chiVTvH_10112026_1T_FCC.dat,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(chiT)/dT peak,FCC,3.0,9.9,0.042,marginal,magnetic order (field),TB001X1_chiVTvH_10112026_3T_FCC.dat,False,False
+TB001-2X3 0.9mg,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.1,213.28,9.912,weak,other high-T anomaly (check),TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat; SNR 9.9,False,False
+TB001X1 Jan25 VSM,TB001,magnetometry PPMS-VSM,d(1/chi)/dT anomaly,FCC,0.1,184.41,9.743,weak,other high-T anomaly (check),27-01-2025_RUCL3_TB001_0.1T_FCC.dat; SNR 9.7,False,False
+TB001X2 0.5mg,TB001,magnetometry PPMS-VSM,d(1/chi)/dT anomaly,FCC,0.1,210.41,16.688,strong,other high-T anomaly (check),20-02-2026_RUCL3_TB001X2_0.1T_FCC_00001.dat; SNR 16.7,False,True
+TB003X2 1.7mg,TB003,magnetometry PPMS-VSM,d(1/chi)/dT anomaly,FCC,0.1,211.23,7.328,weak,other high-T anomaly (check),24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SNR 7.3,False,False
+TB003X3 4.1mg,TB003,magnetometry PPMS-VSM,d(1/chi)/dT anomaly,FCC,0.1,196.94,5.888,marginal,other high-T anomaly (check),30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SNR 5.9,False,False
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.1,115.69,17.813,strong,structural (candidate),TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat; SNR 17.8,True,True
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,ZFCW,0.1,163.18,18.537,strong,structural (candidate),TB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_ZFCW_01-04-25_00001.dat; SNR 18.5,True,True
+TB001X1 Jan25 VSM,TB001,heat capacity PPMS,C - smooth background,0 T 130-170 K,0.0,158.58,7.942,weak,structural (candidate),"0 T 130-170 K; dC=1.09 J/mol/K, SNR 7.9; 1 raw point(s) > 4 sigma - single-point spike: possible latent heat of a first-order transition, or a glitch; re-measure to confirm",False,False
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.01,141.37,9.046,weak,structural (candidate),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC.dat; SNR 9.0,True,True
+TB001X1 Jun25 MPMS3,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,ZFCW,0.01,161.51,16.947,strong,structural (candidate),TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW_00003.dat; SNR 16.9,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.1,141.94,10.112,strong,structural (candidate),TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat; SNR 10.1,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.1,158.27,7.558,weak,structural (candidate),RuCl3_TB001X1_11112026_FCC.dat; SNR 7.6,True,True
+TB001X1 Nov26 MPMS3,TB001,magnetometry MPMS3,d(1/chi)/dT anomaly,FCW,0.1,162.44,9.148,weak,structural (candidate),RuCl3_TB001X1_11112026_FCW.dat; SNR 9.1,True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,d(1/chi)/dT anomaly,ZFCW,0.1,165.41,10.055,strong,structural (candidate),TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW.dat; SNR 10.1,True,True
+TB005-2X1 88.1mg,TB005,magnetometry MPMS3,d(1/chi)/dT anomaly,FCC,0.1,134.04,26.266,strong,structural (candidate),RuCl3_TB005-2X1_11112026_FCC.dat; SNR 26.3,True,True
+TB005-2X1 88.1mg,TB005,magnetometry MPMS3,d(1/chi)/dT anomaly,FCW,0.1,163.94,21.342,strong,structural (candidate),RuCl3_TB005-2X1_11112026_FCW_00001.dat; SNR 21.3,True,True
+TB001-2X2 1.7mg,TB001,magnetometry MPMS3,cool/warm hysteresis closes,cool vs warm,0.1,163.0,0.05,strong,structural hysteresis,loop closes at 163.0 K; max |dchi/chi| 5.03% at 122.0 K (threshold 1.80%),True,True
+TB002b 42.7mg,TB002b,magnetometry MPMS3,cool/warm hysteresis closes,cool vs warm,0.1,161.5,0.012,weak,structural hysteresis,loop closes at 161.5 K; max |dchi/chi| 1.17% at 142.5 K (threshold 0.79%),True,True
+TB005-2X1 88.1mg,TB005,magnetometry MPMS3,cool/warm hysteresis closes,cool vs warm,0.1,164.5,0.092,strong,structural hysteresis,loop closes at 164.5 K; max |dchi/chi| 9.16% at 140.0 K (threshold 1.04%),True,True

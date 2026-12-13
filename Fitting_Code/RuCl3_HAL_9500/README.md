@@ -18,12 +18,24 @@ real run numbers. A run number is looked up with `[data] pattern` in `[data] dir
 | 1834 | 0.16 K | 3 T | `config.toml` |
 | 1835 | 0.16 K | 6 T | `config.toml` |
 | 1836 | 0.15 K | 7.5 T | `config.toml` |
+| 1837 / 1838 / 1839 / 1840 | 0.14–0.15 K | 8 / 8.5 / 9 / 9.5 T | `config.toml` |
+| 1841 / 1842 / 1843 | 2 K | 8.5 / 9 / 9.5 T | `config.toml` |
+| 1844 | 4 K | 9.5 T | `config.toml` |
 
 Two configs, split by the header field (`[data] field_range_T`): `config.toml` for 1–20 T, `config_wtf.toml` for
 weak TF (< 1 T). A run outside a config's range is refused with the name of the other config (`batch.py`
 skips it), so the two never mix in one CSV. Weak-TF output goes to `results/wtf/` (`fits_wtf.csv`, quick looks,
-trends). Both models start from fits of these runs (see the comments in the configs). No detector phases are stored
-yet: every run self-calibrates until `fit_phases.py --write` is run on a reference run at that field.
+trends). Both models start from fits of these runs (see the comments in the configs).
+
+High-field model (Dec 2026): Ag + four Gaussian sample lines, with the Ag position held within ±300 ppm of
++690 ppm (`nu_ref = { value = "auto", window_ppm = 300 }`). Fits go to `results/fits_4g.csv`; `results/fits.csv`
+holds the earlier Ag + 2 Gaussian fits. The reasons are in the `[model]` comments of `config.toml`.
+
+Detector phases for 3, 6, 7, 7.5, 8, 8.5, 9 and 9.5 T are stored in `config.toml`, written by
+`python phase_check.py --write` (weighted mean over the runs at each field). Each run fits its own common phase φ.
+Self-calibrating each run with the old 2-Gaussian model had turned 1840 by −15° and 1844 by −9°. That made the
+9.5 T spectra look different between 0.14, 2 and 4 K. Phased correctly they are the same within noise.
+`phase_check.py` re-checks this after any change to the model or t0.
 
 ```powershell
 python quicklook.py 1833
@@ -165,7 +177,8 @@ python -m pytest tests -q
 |---|---|
 | `python inspect_root.py RUN [--edges]` | file structure and parsed header; several runs → one table |
 | `python fit_phases.py RUN --write` | detector phases from a reference run, stored per field |
-| `python analyse.py` | fit every run (each with its config) and overlay all fits: `figures/overlay_fields_*.png`, `overlay_wtf_*.png`, `overlay_time.png` (settings at the top of the file) |
+| `python analyse.py` | fit every run (each with its config) and overlay all fits: `figures/overlay_fields_*.png`, `overlay_wtf_*.png`, `overlay_time.png`, `rates.png` (base T vs B0, plus the static width of the whole line), `rates_T.png` (vs T per field), `gap.png` (spin-gap broadening: base-T line frozen, extra relaxation λ_x and shift/width scale s vs T, power-law vs activated fits); settings at the top of the file |
+| `python phase_check.py [--write]` | calibrate every high-field run with the configured model: same-field consistency, phase vs frequency line (counter timing), per-run common offset; `figures/phases.png`; `--write` stores per-field phases |
 | `python lineshape_checks.py` | base-T width and shape checks: Ag width vs field, Gaussian/exponential/stretched/J0 envelopes, skewness: `figures/checks_*.png`, `results/checks.csv` |
 | `python quicklook.py RUN` | RRF asymmetry, FFT vs B − B0 with Ag marked, fit, residuals: one PNG |
 | `python batch.py --runs 2001-2010` | fit a run list, CSV + trend plots |

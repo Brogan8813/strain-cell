@@ -3,7 +3,7 @@
 Detector phases. The phase of counter i is phi_i = phi_geometric,i + 2 pi nu * dt0_i, where dt0_i is that
 counter's t0 error. At 1 GHz a 1-bin (24 ps) t0 error is 9 deg, so phases are stored per field and must be
 determined with the same t0 settings they are used with. Calibration from a reference run:
-  1. rough phase of each counter = phase of its own FFT at the Ag peak;
+  1. rough phase of each counter = phase of its own FFT at its tallest point (line region);
   2. combine with these, fit the full model -> line shapes;
   3. refit each counter alone with only A and phi free (shapes fixed from 2) -> phi_i.
 A reference run is best a high-T / paramagnetic one, where the lines are narrow and well separated.
@@ -18,7 +18,7 @@ from .fft import Spectrum, peak_near, spectrum
 from .fit import FitResult, fit_run, params_from_values, start_params, wrap_deg
 from .io import Run, find_run_file, load_run
 from .model import TFModel
-from .reduce import RRFData, detector_signals, reduce_run, rrf_frequency, single_detector_data
+from .reduce import RRFData, ag_expected, detector_signals, reduce_run, rrf_frequency, single_detector_data
 
 
 def selected_detectors(run: Run, cfg):
@@ -30,12 +30,14 @@ def calibrate_phases(run: Run, cfg: dict, model: TFModel):
     """{det: phase deg}, {det: FitResult of step 3}, FitResult of step 2."""
     nu_rrf = rrf_frequency(cfg, run.B0)
     dets, n_pack = detector_signals(run, cfg, None, nu_rrf)
-    halfwidth = cfg["fit"]["ag_search_mT"] * 1e-3 * GAMMA_MU
+    # rough phase at the tallest point of the whole line region (not just near Ag: above 8.5 T Ag is ~0.1 % of
+    # the signal). Only relative rough phases matter; steps 2-3 refit them.
+    halfwidth = cfg["fit"]["peak_search_ppm"] * 1e-6 * GAMMA_MU * run.B0
     rough = {}
     for d in dets:
         sp = spectrum(d.t, d.z, nu_rrf, run.B0, "medium", 16)
-        rough[d.name] = peak_near(sp, GAMMA_MU * run.B0 - nu_rrf, halfwidth)[1]
-    data = reduce_run(run, cfg, rough, "rough (FFT phase at Ag peak)", nu_rrf)
+        rough[d.name] = peak_near(sp, ag_expected(cfg, run.B0) - nu_rrf, halfwidth)[1]
+    data = reduce_run(run, cfg, rough, "rough (FFT phase at the tallest point)", nu_rrf)
     template = start_params(model, cfg, data)
     combined = fit_run(data, model, template, cfg, minos=False)
     phases, per = {}, {}

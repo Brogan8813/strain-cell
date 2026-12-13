@@ -5,7 +5,7 @@
 [data]
 dir = "."                          # folder with the MusrRoot files (e.g. deltat_tdc_hifi_2026_1768.root)
 pattern = "*_{run:04d}.root"       # glob for a run number
-csv = "results/fits.csv"           # batch.py appends one row per run here
+csv = "results/fits_4g.csv"        # batch.py appends one row per run here (fits.csv: the earlier Ag + 2 Gaussian model)
 plots = "results"                  # PNG output folder
 field_range_T = [1.0, 20.0]        # runs outside this header-field range are refused (batch skips them)
 other_config = "config_wtf.toml"   # ... and pointed here: weak-TF (0.01 T) runs
@@ -45,7 +45,7 @@ range_mT = [-60.0, 60.0]           # B - B0 window plotted
 
 [fit]
 minos = false                      # MINOS errors (slower); Hesse errors otherwise
-ag_search_mT = 2.0                 # auto start for nu_Ag: |FFT| maximum within +-this of gamma_mu * B0
+ag_search_mT = 2.0                 # auto start for nu_Ag: |FFT| maximum within +-this of the expected Ag (gamma_mu*B0*(1+offset_ppm))
 peak_search_ppm = 30000.0          # auto start for K: chi2 scan over +-this (amplitudes solved linearly)
 two_stage = true                   # first fit with sample K and rates fixed, then free everything
 
@@ -65,10 +65,20 @@ two_stage = true                   # first fit with sample K and rates fixed, th
 reference = "Ag"                   # K is measured relative to this component
 A = { value = "auto", min = 0.0, max = 0.5 }  # total asymmetry of the detector-combined signal
 phi = "auto"                       # common phase [deg]; ~0 when phases come from a same-field reference
-nu_ref = "auto"                    # Ag frequency [MHz]
+nu_ref = { value = "auto", window_ppm = 300.0 }  # Ag frequency [MHz], kept within +-300 ppm of the expected Ag
+                                   # (gamma_mu*B0*(1+offset_ppm)). Above 8.5 T Ag is <~ 4 % and, unbounded, wandered
+                                   # onto sample structure (9.5 T: -700 or +1300 ppm), which also spoilt the phases.
 
-# Start values from run 1833 (7 T, 0.16 K, chi2/ndf = 0.99): Ag ~5 % at B - B0 = +4.8 mT, a sharp RuCl3 line at
-# -38 mT (K ~ -6100 ppm, 12 %) and a broad one at -24 mT (K ~ -4150 ppm, 83 %).
+# Model (Dec 2026, runs 1833-1844): Ag + four Gaussian sample lines. Chosen over Ag + 2 Gaussians (the previous model,
+# kept in results/fits.csv) and Ag + 3 Gaussians by BIC at every field 3-9.5 T (GGGG better than GGG by 4-108,
+# than GG by 150-420) and by the fit residuals: GG left structure that repeats between independent runs at one field
+# (residual spectra correlated r = 0.8 between e.g. 1838 and 1841), GGGG halves it (r = 0.3-0.5; what is left is
+# fine structure at <~ 10 % of the line height). The four lines are a description of one asymmetric line with two
+# sharp features on its low-field edge, not four sites. 7-9.5 T they come out at the same K (so they scale with B):
+#   s1 sharp edge line K ~ -6200, sigma ~ 1.4 us^-1, f ~ 4 %;  s2 sharp, K ~ -5500, sigma ~ 2.4, f ~ 6 %;
+#   s3 main line K ~ -4750, sigma ~ 10.7, f ~ 72 %;             s4 high-field shoulder K ~ -1400, sigma ~ 5-9, f ~ 14 %.
+# Start values: mean of the 7.5-9.5 T fits. At 3 and 6 T the decomposition differs (other minimum), use with care.
+# Results go to results/fits_4g.csv ([data] csv), because the columns differ from the 2-Gaussian fits.csv.
 [[model.component]]
 name = "Ag"                        # sample holder / mask: narrow, temperature independent
 shape = "exp"
@@ -77,17 +87,121 @@ rate = { value = 1.0, min = 0.0, max = 2.0 }  # us^-1. The cap stops a weak Ag l
 frac = "rest"
 
 [[model.component]]
-name = "s1"                        # alpha-RuCl3, sharp line
+name = "s1"                        # alpha-RuCl3, sharp line on the low-field edge
 shape = "gauss"
-K = -6100                          # ppm ("auto" = chi2 scan, see above)
-rate = { value = 2.3, min = 0.0 }  # us^-1
-frac = { value = 0.12, min = 0.0, max = 1.0 }
+K = -6250                          # ppm ("auto" = chi2 scan, see above)
+rate = { value = 1.4, min = 0.0 }  # us^-1
+frac = { value = 0.04, min = 0.0, max = 1.0 }
 dphi = { value = 0.0, fix = true } # extra phase of this line [deg]; free it only with a reason
 
 [[model.component]]
-name = "s2"                        # alpha-RuCl3, broad line
+name = "s2"                        # alpha-RuCl3, second sharp line near the edge
 shape = "gauss"
-K = -4150                          # ppm
-rate = { value = 10.7, min = 0.0 } # us^-1
-frac = { value = 0.83, min = 0.0, max = 1.0 }
+K = -5550                          # ppm
+rate = { value = 2.4, min = 0.0 }  # us^-1
+frac = { value = 0.06, min = 0.0, max = 1.0 }
 dphi = { value = 0.0, fix = true }
+
+[[model.component]]
+name = "s3"                        # alpha-RuCl3, main (broad) line
+shape = "gauss"
+K = -4750                          # ppm
+rate = { value = 10.7, min = 0.0 } # us^-1
+frac = { value = 0.72, min = 0.0, max = 1.0 }
+dphi = { value = 0.0, fix = true }
+
+[[model.component]]
+name = "s4"                        # alpha-RuCl3, high-field shoulder
+shape = "gauss"
+K = -1400                          # ppm
+rate = { value = 5.5, min = 0.0 }  # us^-1
+frac = { value = 0.14, min = 0.0, max = 1.0 }
+dphi = { value = 0.0, fix = true }
+
+[phases."3"]
+# phase_check.py: weighted mean of runs 1834 (model: 5 components), t0 as in [detectors]
+F1 = 75.48
+F2 = 0.93
+F3 = -20.57
+F4 = -64.07
+F5 = -107.07
+F6 = -112.69
+F7 = -179.52
+F8 = 126.43
+
+[phases."6"]
+# phase_check.py: weighted mean of runs 1835 (model: 5 components), t0 as in [detectors]
+F1 = 35.57
+F2 = -67.08
+F3 = -62.77
+F4 = -107.45
+F5 = -148.57
+F6 = -117.57
+F7 = 156.10
+F8 = 90.64
+
+[phases."7"]
+# phase_check.py: weighted mean of runs 1833 (model: 5 components), t0 as in [detectors]
+F1 = 146.29
+F2 = 32.88
+F3 = 47.37
+F4 = 1.47
+F5 = -39.40
+F6 = 3.15
+F7 = -90.81
+F8 = -159.42
+
+[phases."7.5"]
+# phase_check.py: weighted mean of runs 1836 (model: 5 components), t0 as in [detectors]
+F1 = -156.53
+F2 = 85.42
+F3 = 101.58
+F4 = 58.08
+F5 = 17.65
+F6 = 64.09
+F7 = -32.36
+F8 = -102.74
+
+[phases."8"]
+# phase_check.py: weighted mean of runs 1837 (model: 5 components), t0 as in [detectors]
+F1 = -102.45
+F2 = 132.10
+F3 = 154.58
+F4 = 111.23
+F5 = 68.82
+F6 = 125.17
+F7 = 25.07
+F8 = -49.91
+
+[phases."8.5"]
+# phase_check.py: weighted mean of runs 1838, 1841 (model: 5 components), t0 as in [detectors]
+F1 = -43.73
+F2 = -176.51
+F3 = -150.15
+F4 = 164.93
+F5 = 126.39
+F6 = -173.23
+F7 = 81.71
+F8 = 7.60
+
+[phases."9"]
+# phase_check.py: weighted mean of runs 1839, 1842 (model: 5 components), t0 as in [detectors]
+F1 = 8.58
+F2 = -129.63
+F3 = -97.60
+F4 = -142.62
+F5 = 179.97
+F6 = -112.75
+F7 = 138.14
+F8 = 60.97
+
+[phases."9.5"]
+# phase_check.py: weighted mean of runs 1840, 1843, 1844 (model: 5 components), t0 as in [detectors]
+F1 = 62.30
+F2 = -78.50
+F3 = -44.97
+F4 = -88.54
+F5 = -126.90
+F6 = -53.07
+F7 = -165.16
+F8 = 116.34

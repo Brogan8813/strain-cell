@@ -1,0 +1,31 @@
+sample,file,catalogue_mass_mg,header_mass_mg,header_comment,note
+TB001X1 Jan25 VSM,27-01-2025_RUCL3_TB001_0.1T_FCC.dat,33.5,33,,header 33 mg -> common TB001X1 mass 33.5 +- 0.5 mg
+TB001X1 Jan25 VSM,27-01-2025_RUCL3_TB001_0.1T_00002FCW.dat,33.5,33,,header 33 mg -> common TB001X1 mass 33.5 +- 0.5 mg
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC.dat,33.5,61.2,Crystal H parra ab,header 61.2 mg -> common TB001X1 mass 33.5 +- 0.5 mg (header entry error)
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW_00003.dat,33.5,61.2,Crystal H parra ab,header 61.2 mg -> common TB001X1 mass 33.5 +- 0.5 mg (header entry error)
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat,33.5,61.2,Crystal H parra ab,header 61.2 mg -> common TB001X1 mass 33.5 +- 0.5 mg (header entry error)
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW-7T.dat,33.5,61.2,Crystal H parra ab,header 61.2 mg -> common TB001X1 mass 33.5 +- 0.5 mg (header entry error)
+TB001-2X2 1.7mg,TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat,1.7,1.7,second crystal shard TB001 2X2,
+TB001-2X2 1.7mg,TB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_ZFCW_01-04-25_00001.dat,1.7,1.7,second crystal shard TB001 2X2,
+TB001-2X2 1.7mg,TB001_2X2_H_parra_ab_RuCl3_MvT_FC_0p1T_1p7mg_1-04-25_inital_cooling.dat,1.7,1.7,TB001 2X2 single crystal shard,
+TB001-2X3 0.9mg,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat,0.9,0.9,second crystal shard TB001 2X3,
+TB001-2X3 0.9mg,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_ZFCW_02-04-25.dat,0.9,0.9,second crystal shard TB001 2X3,
+TB001-2X3 0.9mg,TB001_2X3_H_parra_ab_RuCl3_MvT_FC_0p1T_0p9mg_2-04-25_inital_cooling.dat,0.9,0.9,second crystal shard TB001 2X3,
+TB001-crystal2 1.8mg,TB001_RuCl3_second_stage_crystal2_MvT_FCC__0p1T_1p8_mg_31-03-25.dat,1.8,1.8,Second stage second crystal shard cut off of second crystal with many domains on it,
+TB001-crystal2 1.8mg,TB001_RuCl3_second_stage_crystal2_MvT_ZFCW_0p1T_1p8_mg_31-03-25.dat,1.8,1.8,Second stage second crystal shard cut off of second crystal with many domains on it,
+TB001-crystal2 1.8mg,TB001_RuCl3_second_stage_crystal2_MvT_FC_0p1T_1p8_mg_31-03-25_inital_cooling.dat,1.8,1.8,Second stage second crystal shard cut off of second crystal with many domains on it,
+TB001X1 Nov26 MPMS3,RuCl3_TB001X1_11112026_FCC.dat,33.5,34.0,TB001X1,header 34.0 mg -> common TB001X1 mass 33.5 +- 0.5 mg
+TB001X1 Nov26 MPMS3,RuCl3_TB001X1_11112026_FCW.dat,33.5,34.0,TB001X1,header 34.0 mg -> common TB001X1 mass 33.5 +- 0.5 mg
+TB001X1 Nov26 MPMS3,TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat,33.5,34.0,TB001X1,header 34.0 mg -> common TB001X1 mass 33.5 +- 0.5 mg
+TB001X2 0.5mg,20-02-2026_RUCL3_TB001X2_0.1T_FCC_00001.dat,0.5,0.5,TB001x2 single crystal,
+TB002b 42.7mg,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCC_00001.dat,42.7,42.7,TB002b H parra ab,
+TB002b 42.7mg,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW.dat,42.7,42.7,TB002b H parra ab,
+TB002b 42.7mg,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_FCW.dat,42.7,42.7,TB002b H parra ab,
+TB002b 42.7mg,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW_2.dat,42.7,42.7,TB002b H parra ab,
+TB002b 42.7mg,TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_inital_cooling.dat,42.7,42.7,TB002b H parra ab,
+TB003X2 1.7mg,24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat,1.7,1.7,TB003X2,
+TB003X2 1.7mg,20-02-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC.DAT,1.7,1.7,TB003X2,
+TB003X2 1.7mg,20-02-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00001.dat,1.7,1.7,TB003X2,
+TB003X3 4.1mg,30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat,4.1,4.1,TB003X3,
+TB005-2X1 88.1mg,RuCl3_TB005-2X1_11112026_FCC.dat,88.1,88.1,TB005-2X1,
+TB005-2X1 88.1mg,RuCl3_TB005-2X1_11112026_FCW_00001.dat,88.1,88.1,TB005-2X1,

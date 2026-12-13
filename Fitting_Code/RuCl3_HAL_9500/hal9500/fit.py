@@ -140,18 +140,30 @@ def scan_K(model: TFModel, p, data, name, known, half_ppm, step_ppm):
 
 def start_params(model: TFModel, cfg: dict, data) -> list[Param]:
     """Params from the config, with 'auto' start values resolved from the data:
-    nu_ref: |FFT| maximum within ag_search_mT of gamma_mu * B0 (the Ag line is the tallest, narrowest line);
+    nu_ref: |FFT| maximum within ag_search_mT of the expected Ag line, gamma_mu * B0 * (1 + [rrf] offset_ppm)
+            (the Ag line is the tallest, narrowest line). With nu_ref = { ..., window_ppm = w } the fit keeps nu_ref
+            within +-w ppm of that expected position (and the start search too): needed where Ag is too weak to
+            place itself (>= 9 T here), else it wanders onto sample structure;
     K:      chi2 scan over +-peak_search_ppm with the line amplitudes solved linearly at each K
             (robust where FFT peak-picking is not: overlapping lines, dispersive tails of the Ag line);
     A, phi, frac: from the complex amplitudes of the final linear solve."""
+    from .reduce import ag_expected
     ps = [parse_param(n, model.specs[n]) for n in model.names]
     byname = {p.name: p for p in ps}
+    ag_exp = ag_expected(cfg, data.B0)
+    spec_ref = model.specs["nu_ref"]
+    window = spec_ref.get("window_ppm") if isinstance(spec_ref, dict) else None
+    if window is not None:                  # nu_ref bounded to ag_exp +- window_ppm (Ag too weak to place itself)
+        byname["nu_ref"].lo, byname["nu_ref"].hi = ag_exp * (1 - window * 1e-6), ag_exp * (1 + window * 1e-6)
     if not any(isinstance(p.value, str) for p in ps):
         return ps
     fc = cfg["fit"]
     if isinstance(byname["nu_ref"].value, str):
         sp = spectrum(data.t, data.z, data.nu_rrf, data.B0, "medium", 16)
-        f_ag, _ = peak_near(sp, GAMMA_MU * data.B0 - data.nu_rrf, fc["ag_search_mT"] * 1e-3 * GAMMA_MU)
+        half = fc["ag_search_mT"] * 1e-3 * GAMMA_MU
+        if window is not None:
+            half = min(half, window * 1e-6 * ag_exp)
+        f_ag, _ = peak_near(sp, ag_exp - data.nu_rrf, half)
         byname["nu_ref"].value = data.nu_rrf + f_ag
     nu_ag = float(byname["nu_ref"].value)
 

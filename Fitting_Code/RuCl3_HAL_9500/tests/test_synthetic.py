@@ -238,4 +238,4 @@ def test_csv_upsert_and_phase_config(tmp_path):
     cfg = load_config(cfg_file)
     ph, key = phases_for_field(cfg, 6.51)
     assert key == "6.5" and ph["F2"] == pytest.approx(TRUE_PHASES["F2"] + 1)
-    assert phases_for_field(cfg, 9.0) == (None, None)
+    assert phases_for_field(cfg, 12.0) == (None, None)     # no stored phases there (config.toml has 3-9.5 T)

@@ -1,0 +1,18 @@
+sample,file,protocol,field_T,header_mass_mg,mass_used_mg,ratio_20-50K,ratio_50-100K,ratio_100-130K,ratio_180-240K,ratio_240-290K,ratio_spread_pct,mass_to_match_ref_mg,verdict
+TB001X1 Jan25 VSM,27-01-2025_RUCL3_TB001_0.1T_FCC.dat,FCC,0.1,33.0,33.5,1.041,1.019,1.02,1.03,1.036,0.8,34.5,same crystal (TB001X1); consistent shape
+TB001X1 Jan25 VSM,27-01-2025_RUCL3_TB001_0.1T_00002FCW.dat,FCW,0.1,33.0,33.5,1.039,1.032,1.035,1.043,1.046,0.5,34.8,same crystal (TB001X1); consistent shape
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC.dat,FCC,0.01,61.2,33.5,1.055,1.053,1.055,1.044,1.047,0.4,35.3,same crystal (TB001X1); consistent shape
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW_00003.dat,ZFCW,0.01,61.2,33.5,1.055,1.045,1.047,1.044,1.053,0.4,35.1,same crystal (TB001X1); consistent shape
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC_7T.dat,FCC,7.0,61.2,33.5,1.028,1.034,1.036,1.028,1.024,0.4,34.4,same crystal (TB001X1); consistent shape
+TB001X1 Jun25 MPMS3,TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW-7T.dat,ZFCW,7.0,61.2,33.5,1.028,1.029,1.029,1.024,1.022,0.3,34.4,same crystal (TB001X1); consistent shape
+TB001-2X2 1.7mg,TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat,FCC,0.1,1.7,1.7,0.954,0.934,0.926,0.923,0.931,1.2,1.6,other crystal; consistent shape
+TB001-2X2 1.7mg,TB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_ZFCW_01-04-25_00001.dat,ZFCW,0.1,1.7,1.7,0.936,0.929,0.934,0.919,0.936,0.7,1.6,other crystal; consistent shape
+TB001-2X3 0.9mg,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat,FCC,0.1,0.9,0.9,0.538,0.431,0.423,0.409,0.394,12.1,0.4,other crystal; chi(T) SHAPE differs from TB001X1
+TB001-2X3 0.9mg,TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_ZFCW_02-04-25.dat,ZFCW,0.1,0.9,0.9,0.461,0.433,0.427,0.413,0.406,4.5,0.4,other crystal; chi(T) SHAPE differs from TB001X1
+TB001-crystal2 1.8mg,TB001_RuCl3_second_stage_crystal2_MvT_FCC__0p1T_1p8_mg_31-03-25.dat,FCC,0.1,1.8,1.8,0.976,0.949,0.951,0.963,0.967,1.0,1.7,other crystal; consistent shape
+TB001-crystal2 1.8mg,TB001_RuCl3_second_stage_crystal2_MvT_ZFCW_0p1T_1p8_mg_31-03-25.dat,ZFCW,0.1,1.8,1.8,0.959,0.952,0.955,0.961,0.972,0.7,1.7,other crystal; consistent shape
+TB001X1 Nov26 MPMS3,RuCl3_TB001X1_11112026_FCC.dat,FCC,0.1,34.0,33.5,1.0,1.0,1.0,1.0,1.0,0.0,33.5,same crystal (TB001X1); consistent shape
+TB001X1 Nov26 MPMS3,RuCl3_TB001X1_11112026_FCW.dat,FCW,0.1,34.0,33.5,1.008,0.986,0.991,0.997,1.006,0.8,33.4,same crystal (TB001X1); consistent shape
+TB001X1 Nov26 MPMS3,TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat,FCC,0.1,34.0,33.5,0.985,0.981,0.982,0.981,0.986,0.2,32.9,same crystal (TB001X1); consistent shape
+TB001X1 Nov26 MPMS3,TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat,FCW,0.1,34.0,33.5,0.981,,,,,0.0,32.9,same crystal (TB001X1); consistent shape
+TB001X2 0.5mg,20-02-2026_RUCL3_TB001X2_0.1T_FCC_00001.dat,FCC,0.1,0.5,0.5,1.431,1.307,1.282,1.177,1.027,10.6,0.6,other crystal; chi(T) SHAPE differs from TB001X1

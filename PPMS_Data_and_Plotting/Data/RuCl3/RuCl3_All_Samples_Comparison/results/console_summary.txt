@@ -1,0 +1,174 @@
+
+Figures:
+  wrote figures/fig01_chi_overview_all_samples.png
+  wrote figures/fig02_lowT_order_by_batch_with_HC.png
+  wrote figures/fig03_structural_transition.png
+  wrote figures/fig04_heat_capacity.png
+  wrote figures/fig05_field_dependence_phase_diagram.png
+  wrote figures/fig06_cross_technique_overlay.png
+  wrote figures/fig07_rotator_anisotropy.png
+  wrote figures/fig08_transition_map.png
+  wrote figures/fig09_transition_map_zoom_7-15K_0p1T.png
+  wrote figures/fig10_transition_map_zoom_7-15K_0p1T_over10mg.png
+  wrote figures/fig11_TB005-2X1_structural_transition.png
+
+=== Sample summary (chi at 300 K, Curie-Weiss 180-300 K) ===
+              sample instrument  mass_mg                                         orientation  chi_300K_emu_per_mol_Oe  CW_theta  CW_theta_err  CW_mu_eff  CW_chi0  chi_2K_over_chi_20K
+   TB001X1 Jan25 VSM   PPMS-VSM     33.5                                               H||ab                  0.00249  32.18208       0.63291    2.32964 -0.00008              0.88947
+ TB001X1 Jun25 MPMS3      MPMS3     33.5                                               H||ab                  0.00253  37.14184       1.20010    2.29857 -0.00003              0.90159
+     TB001-2X2 1.7mg      MPMS3      1.7                                               H||ab                  0.00227  32.51666       2.76710    2.17877  0.00000              0.82992
+     TB001-2X3 0.9mg      MPMS3      0.9                                               H||ab                  0.00096  43.00122       8.11282    1.44789 -0.00009              1.22938
+TB001-crystal2 1.8mg      MPMS3      1.8                         not recorded (many domains)                  0.00235  35.89271       2.32956    2.20721 -0.00001              0.93573
+ TB001X1 Nov26 MPMS3      MPMS3     33.5 H||ab (inferred: chi(T) shape = H||ab runs to <1 %)                  0.00236  25.51558       0.17835    2.35275 -0.00019              0.90918
+       TB001X2 0.5mg   PPMS-VSM      0.5                       not recorded (single crystal)                  0.00241 113.40330       5.45118    1.69241  0.00043                  NaN
+       TB002b 42.7mg      MPMS3     42.7                                               H||ab                  0.00248  31.02619       0.47439    2.35840 -0.00014              0.71926
+       TB003X2 1.7mg   PPMS-VSM      1.7                                               H||ab                  0.00207 -39.29550      12.69089    2.96894 -0.00121              0.90230
+       TB003X3 4.1mg   PPMS-VSM      4.1                                               H||ab                  0.00272  37.86954       4.41464    2.35282  0.00005              0.92584
+    TB005-2X1 88.1mg      MPMS3     88.1                                        not recorded                  0.00219  29.67245       1.03108    2.16585 -0.00000              0.80416
+
+=== Low-T magnetic transitions, base field (rel_strength = peak prominence / curve range) ===
+              sample             technique              branch   T_K  rel_strength confidence  confirmed_by_other_sweep
+     TB001-2X2 1.7mg    magnetometry MPMS3                ZFCW  7.08         0.991     strong                      True
+     TB001-2X2 1.7mg    magnetometry MPMS3                 FCC  7.24         0.976     strong                      True
+     TB001-2X2 1.7mg    magnetometry MPMS3                 FCC 10.18         0.026   marginal                     False
+     TB001-2X3 0.9mg    magnetometry MPMS3                ZFCW  7.38         0.371     strong                      True
+     TB001-2X3 0.9mg    magnetometry MPMS3                 FCC  7.56         0.297       weak                      True
+     TB001-2X3 0.9mg    magnetometry MPMS3                ZFCW 10.32         0.897     strong                      True
+     TB001-2X3 0.9mg    magnetometry MPMS3                 FCC 10.48         0.731     strong                      True
+TB001-crystal2 1.8mg    magnetometry MPMS3                ZFCW  7.20         0.899     strong                      True
+TB001-crystal2 1.8mg    magnetometry MPMS3                 FCC  7.38         0.893     strong                      True
+TB001-crystal2 1.8mg    magnetometry MPMS3                ZFCW 10.06         0.086   marginal                      True
+TB001-crystal2 1.8mg    magnetometry MPMS3                 FCC 10.30         0.081   marginal                      True
+   TB001X1 Jan25 VSM    heat capacity PPMS         0 T 3-300 K  7.34         0.921     strong                      True
+   TB001X1 Jan25 VSM magnetometry PPMS-VSM                 FCC  7.36         0.964     strong                      True
+   TB001X1 Jan25 VSM    heat capacity PPMS 0 T fine (2.9-15 K)  7.38         0.900     strong                      True
+   TB001X1 Jan25 VSM magnetometry PPMS-VSM                 FCW  7.51         0.965     strong                      True
+ TB001X1 Jun25 MPMS3    magnetometry MPMS3                 FCC  7.46         0.932     strong                      True
+ TB001X1 Jun25 MPMS3    magnetometry MPMS3                ZFCW  7.60         0.953     strong                      True
+ TB001X1 Nov26 MPMS3    magnetometry MPMS3                 FCC  7.58         0.956     strong                      True
+ TB001X1 Nov26 MPMS3    magnetometry MPMS3                 FCC  7.58         0.961     strong                      True
+ TB001X1 Nov26 MPMS3    magnetometry MPMS3                 FCW  7.60         0.958     strong                      True
+ TB001X1 Nov26 MPMS3    magnetometry MPMS3                 FCW  7.60         0.960     strong                      True
+ TB001X1 Nov26 MPMS3    magnetometry MPMS3                 FCC 10.90         0.012   marginal                     False
+       TB002b 42.7mg    magnetometry MPMS3                 FCC  7.49         0.981     strong                      True
+       TB002b 42.7mg    magnetometry MPMS3                 FCW  7.64         0.989     strong                      True
+       TB002b 42.7mg    magnetometry MPMS3                ZFCW  7.65         0.988     strong                      True
+       TB002b 42.7mg    magnetometry MPMS3                ZFCW  7.68         0.976     strong                      True
+       TB002b 42.7mg    magnetometry MPMS3                ZFCW 10.46         0.025   marginal                      True
+       TB002b 42.7mg    magnetometry MPMS3                 FCW 10.46         0.023   marginal                      True
+       TB002b 42.7mg    magnetometry MPMS3                 FCC 10.47         0.026   marginal                      True
+       TB002b 42.7mg    magnetometry MPMS3                ZFCW 10.47         0.022   marginal                      True
+       TB003X2 1.7mg magnetometry PPMS-VSM                 FCC  7.26         0.899     strong                     False
+       TB003X2 1.7mg magnetometry PPMS-VSM                 FCC 10.32         0.173       weak                     False
+       TB003X2 1.7mg magnetometry PPMS-VSM                 FCC 15.54         0.116       weak                     False
+       TB003X2 1.7mg magnetometry PPMS-VSM                 FCC 16.58         0.130       weak                     False
+       TB003X2 1.7mg magnetometry PPMS-VSM                 FCC 17.66         0.180       weak                     False
+       TB003X3 4.1mg magnetometry PPMS-VSM                 FCC  7.21         0.880     strong                     False
+       TB003X3 4.1mg magnetometry PPMS-VSM                 FCC 10.05         0.079   marginal                     False
+       TB003X3 4.1mg magnetometry PPMS-VSM                 FCC 13.61         0.045   marginal                     False
+       TB003X3 4.1mg magnetometry PPMS-VSM                 FCC 15.69         0.057   marginal                     False
+       TB003X3 4.1mg magnetometry PPMS-VSM                 FCC 16.47         0.073   marginal                     False
+    TB005-2X1 88.1mg    magnetometry MPMS3                 FCC  7.36         0.980     strong                      True
+    TB005-2X1 88.1mg    magnetometry MPMS3                 FCW  7.44         0.983     strong                      True
+
+=== Structural-transition indicators ===
+             sample             technique                    quantity        branch    T_K  rel_strength confidence                                                                                                                                                                         note
+    TB001-2X3 0.9mg    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 213.28         9.912       weak                                                                                                              TB001_2X3_RuCl3_MvT_FC_0p1T_0p9mg_MvT_FCC_02-04-25.dat; SNR 9.9
+  TB001X1 Jan25 VSM magnetometry PPMS-VSM         d(1/chi)/dT anomaly           FCC 184.41         9.743       weak                                                                                                                                 27-01-2025_RUCL3_TB001_0.1T_FCC.dat; SNR 9.7
+      TB001X2 0.5mg magnetometry PPMS-VSM         d(1/chi)/dT anomaly           FCC 210.41        16.688     strong                                                                                                                        20-02-2026_RUCL3_TB001X2_0.1T_FCC_00001.dat; SNR 16.7
+      TB003X2 1.7mg magnetometry PPMS-VSM         d(1/chi)/dT anomaly           FCC 211.23         7.328       weak                                                                                                         24-03-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00002.dat; SNR 7.3
+      TB003X3 4.1mg magnetometry PPMS-VSM         d(1/chi)/dT anomaly           FCC 196.94         5.888   marginal                                                                                                        30-03-2026_RUCL3_TB003X3_0.1T_H_PARRA_ABPLANE_FCC__00001.dat; SNR 5.9
+    TB001-2X2 1.7mg    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 115.69        17.813     strong                                                                                                            TTB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_FCC_01-04-25.dat; SNR 17.8
+    TB001-2X2 1.7mg    magnetometry MPMS3         d(1/chi)/dT anomaly          ZFCW 163.18        18.537     strong                                                                                                      TB001_2X2_RuCl3_MvT_FC_0p1T_1p7mg_MvT_ZFCW_01-04-25_00001.dat; SNR 18.5
+  TB001X1 Jan25 VSM    heat capacity PPMS       C - smooth background 0 T 130-170 K 158.58         7.942       weak 0 T 130-170 K; dC=1.09 J/mol/K, SNR 7.9; 1 raw point(s) > 4 sigma - single-point spike: possible latent heat of a first-order transition, or a glitch; re-measure to confirm
+TB001X1 Jun25 MPMS3    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 141.37         9.046       weak                                                                                                                     TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_FCC.dat; SNR 9.0
+TB001X1 Jun25 MPMS3    magnetometry MPMS3         d(1/chi)/dT anomaly          ZFCW 161.51        16.947     strong                                                                                                             TB001_RuCl3_H-parra-ab_61p2_mg_11-06-25_ZFCW_00003.dat; SNR 16.9
+TB001X1 Nov26 MPMS3    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 141.94        10.112     strong                                                                                                                        TB001X1_chiVTvH_10112026_0.1T_FCC_00002.dat; SNR 10.1
+TB001X1 Nov26 MPMS3    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 158.27         7.558       weak                                                                                                                                      RuCl3_TB001X1_11112026_FCC.dat; SNR 7.6
+TB001X1 Nov26 MPMS3    magnetometry MPMS3         d(1/chi)/dT anomaly           FCW 162.44         9.148       weak                                                                                                                                      RuCl3_TB001X1_11112026_FCW.dat; SNR 9.1
+      TB002b 42.7mg    magnetometry MPMS3         d(1/chi)/dT anomaly          ZFCW 165.41        10.055     strong                                                                                                                  TB002b_RuCl3_H-parra-ab_42p7_mg_03-04-25_ZFCW.dat; SNR 10.1
+   TB005-2X1 88.1mg    magnetometry MPMS3         d(1/chi)/dT anomaly           FCC 134.04        26.266     strong                                                                                                                                   RuCl3_TB005-2X1_11112026_FCC.dat; SNR 26.3
+   TB005-2X1 88.1mg    magnetometry MPMS3         d(1/chi)/dT anomaly           FCW 163.94        21.342     strong                                                                                                                             RuCl3_TB005-2X1_11112026_FCW_00001.dat; SNR 21.3
+    TB001-2X2 1.7mg    magnetometry MPMS3 cool/warm hysteresis closes  cool vs warm 163.00         0.050     strong                                                                                                    loop closes at 163.0 K; max |dchi/chi| 5.03% at 122.0 K (threshold 1.80%)
+      TB002b 42.7mg    magnetometry MPMS3 cool/warm hysteresis closes  cool vs warm 161.50         0.012       weak                                                                                                    loop closes at 161.5 K; max |dchi/chi| 1.17% at 142.5 K (threshold 0.79%)
+   TB005-2X1 88.1mg    magnetometry MPMS3 cool/warm hysteresis closes  cool vs warm 164.50         0.092     strong                                                                                                    loop closes at 164.5 K; max |dchi/chi| 9.16% at 140.0 K (threshold 1.04%)
+
+=== Field-induced (MvH 1.8 K, TB001X1 (Jun 2025), H||ab) ===
+   max curvature d2M/dH2 at 6.29 T; dM/dH still rising at the 7 T sweep limit -> critical field >= 7 T
+   M(7 T) = 0.437 mu_B/Ru
+
+=== 7 T chi(T) (TB001X1 Jun25, H||ab) Fisher peaks ===
+   FCC: 5.56 K (rel 0.202)
+   FCC: 11.8 K (rel 0.062)
+   FCC: 13.38 K (rel 0.07)
+   FCC: 14.9 K (rel 0.248)
+   FCC: 15.96 K (rel 0.085)
+   ZFCW: 5.79 K (rel 0.266)
+
+=== TB001X1 (= TB001) single-crystal consistency (all runs at 33.5 +- 0.5 mg; ref = TB001X1 Nov 2026) ===
+              sample protocol  field_T  header_mass_mg  mass_used_mg  ratio_spread_pct  mass_to_match_ref_mg                                          verdict
+   TB001X1 Jan25 VSM      FCC     0.10            33.0          33.5               0.8                  34.5         same crystal (TB001X1); consistent shape
+   TB001X1 Jan25 VSM      FCW     0.10            33.0          33.5               0.5                  34.8         same crystal (TB001X1); consistent shape
+ TB001X1 Jun25 MPMS3      FCC     0.01            61.2          33.5               0.4                  35.3         same crystal (TB001X1); consistent shape
+ TB001X1 Jun25 MPMS3     ZFCW     0.01            61.2          33.5               0.4                  35.1         same crystal (TB001X1); consistent shape
+ TB001X1 Jun25 MPMS3      FCC     7.00            61.2          33.5               0.4                  34.4         same crystal (TB001X1); consistent shape
+ TB001X1 Jun25 MPMS3     ZFCW     7.00            61.2          33.5               0.3                  34.4         same crystal (TB001X1); consistent shape
+     TB001-2X2 1.7mg      FCC     0.10             1.7           1.7               1.2                   1.6                  other crystal; consistent shape
+     TB001-2X2 1.7mg     ZFCW     0.10             1.7           1.7               0.7                   1.6                  other crystal; consistent shape
+     TB001-2X3 0.9mg      FCC     0.10             0.9           0.9              12.1                   0.4 other crystal; chi(T) SHAPE differs from TB001X1
+     TB001-2X3 0.9mg     ZFCW     0.10             0.9           0.9               4.5                   0.4 other crystal; chi(T) SHAPE differs from TB001X1
+TB001-crystal2 1.8mg      FCC     0.10             1.8           1.8               1.0                   1.7                  other crystal; consistent shape
+TB001-crystal2 1.8mg     ZFCW     0.10             1.8           1.8               0.7                   1.7                  other crystal; consistent shape
+ TB001X1 Nov26 MPMS3      FCC     0.10            34.0          33.5               0.0                  33.5         same crystal (TB001X1); consistent shape
+ TB001X1 Nov26 MPMS3      FCW     0.10            34.0          33.5               0.8                  33.4         same crystal (TB001X1); consistent shape
+ TB001X1 Nov26 MPMS3      FCC     0.10            34.0          33.5               0.2                  32.9         same crystal (TB001X1); consistent shape
+ TB001X1 Nov26 MPMS3      FCW     0.10            34.0          33.5               0.0                  32.9         same crystal (TB001X1); consistent shape
+       TB001X2 0.5mg      FCC     0.10             0.5           0.5              10.6                   0.6 other crystal; chi(T) SHAPE differs from TB001X1
+   recorded masses of TB001X1: 33 mg (PPMS-VSM Jan 2025 + HC header), 34.0 mg (MPMS3 Nov 2026), 61.2 mg (MPMS3 Jun 2025 header, entry error)
+   all TB001X1 chi and C are normalised to 33.5 +- 0.5 mg (+-1.5 % systematic on per-mol values)
+
+=== Runs flagged and excluded ===
+       sample                                                        file protocol  field_T  T_min  T_max  n_points  spikes_removed  rel_noise_pct  chi300_over_chimax  neg_frac                 flag
+TB003X2 1.7mg       20-02-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC.DAT      FCC      0.1   3.34  300.0       163               0       197.0937               0.188      0.43 unusable: noise/sign
+TB003X2 1.7mg 20-02-2026_RUCL3_TB003X2_0.1T_H_PARRA_ABPLANE_FCC_00001.dat      FCC      0.1 191.72  300.1       112               0       201.0650              -0.120      0.61 unusable: noise/sign
+
+=== TB001X1 T_N(H) (Fisher peaks) ===
+ field_T branch  T_peak_K  rel_prominence
+    0.10   cool      7.58           0.961
+    0.10   warm      7.60           0.960
+    1.00   cool      7.54           0.841
+    1.00   warm      7.56           0.835
+    2.00   cool      7.44           0.699
+    2.00   warm      7.46           0.687
+    3.00   cool      7.34           0.674
+    3.00   cool      9.90           0.042
+    3.00   warm      7.36           0.665
+    4.00   cool      7.18           0.642
+    4.00   warm      7.18           0.637
+    5.00   cool      6.86           0.564
+    5.00   warm      6.86           0.562
+    6.00   cool      6.16           0.433
+    6.00   warm      6.16           0.426
+    6.50   cool      5.66           0.322
+    6.50   warm      5.66           0.321
+    6.75   cool      5.30           0.269
+    6.75   warm      5.28           0.268
+    7.00   cool      4.78           0.248
+    7.00   warm      4.78           0.249
+
+=== NQR 1/T1 ===
+      file      set  T_K  T1_ms  inv_T1_per_s
+894_T1.csv Dec 2025  7.5  1.012       988.126
+869_T1.csv Nov 2025  8.0  1.513       660.927
+903_T1.csv Dec 2025  8.5  1.062       941.717
+867_T1.csv Nov 2025  9.0  1.638       610.326
+905_T1.csv Dec 2025  9.5  1.071       933.748
+855_T1.csv Nov 2025 10.0  6.988       143.097
+907_T1.csv Dec 2025 10.5  1.137       879.378
+857_T1.csv Nov 2025 14.0  6.459       154.831
+859_T1.csv Nov 2025 18.0  6.469       154.585
+898_T1.csv Dec 2025 20.0  7.110       140.643
+861_T1.csv Nov 2025 22.0  6.991       143.048
+863_T1.csv Nov 2025 26.0  9.595       104.225
+
+Tables written to c:\Users\TBrogan\strain-cell\PPMS_Data_and_Plotting\Data\RuCl3\RuCl3_All_Samples_Comparison\results

@@ -113,10 +113,15 @@ def choose_pack(nu_rrf, bin_us, pack_ns):
     return max(1, int(round(m / (nu_rrf * bin_us))))
 
 
+def ag_expected(cfg, B0):
+    """Frequency [MHz] where the Ag line is expected: gamma_mu * B0(header) * (1 + [rrf] offset_ppm * 1e-6)."""
+    return GAMMA_MU * B0 * (1 + cfg["rrf"]["offset_ppm"] * 1e-6)
+
+
 def rrf_frequency(cfg, B0):
     f = cfg["rrf"]["freq_MHz"]
     if isinstance(f, str):
-        return GAMMA_MU * B0 * (1 + cfg["rrf"]["offset_ppm"] * 1e-6)
+        return ag_expected(cfg, B0)
     return float(f)
 
 
