@@ -61,7 +61,7 @@ from scipy.special import j0
 # ------------------------------------------------------------------------------------------------- settings
 HERE = Path(__file__).resolve().parent
 CONFIG = "config.toml"
-RUNS = [1834, 1835, 1833, 1836, 1837, 1838, 1839, 1840]   # base temperature (0.14-0.16 K), 3 ... 9.5 T
+RUNS = [1834, 1835, 1833, 1836, 1837, 1838, 1839, 1840, 1841, 1842, 1843, 1844,1845,1846,1847]   # base temperature (0.14-0.16 K), 3 ... 9.5 T
 FOCUS_T = 8.0                       # fields >= this are the ones in question (grey band in the figures)
 MODELS = ["G", "E", "S", "J", "GG", "EE", "GE", "EG", "SS", "JG", "GGG", "EEE", "SSS"]   # GGG before EEE, SSS
 SHARED_BETA = {"SSS"}               # models whose S lines share one beta (parameter 'beta')

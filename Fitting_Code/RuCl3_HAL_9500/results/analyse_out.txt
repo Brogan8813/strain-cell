@@ -1,0 +1,111 @@
+run 1830   0.010 T    90.0 mK  [config_wtf.toml]  chi2r = 1.140   s1:   +5.39 mT f=0.727   (2.2 s)
+run 1831   0.010 T    0.500 K  [config_wtf.toml]  chi2r = 1.137   s1:   +5.33 mT f=0.730   (2.0 s)
+run 1832   0.010 T    1.000 K  [config_wtf.toml]  chi2r = 1.023   s1:   +5.34 mT f=0.725   (2.0 s)
+run 1833   7.000 T    0.161 K  [config.toml]  chi2r = 1.005  AT LIMIT: lambda_Ag   s1:  -43.59 mT f=0.070  s2:  -39.88 mT f=0.020  s3:  -31.99 mT f=0.738  s4:  -15.46 mT f=0.093   (5.5 s)
+run 1834   3.000 T    0.160 K  [config.toml]  chi2r = 1.000   s1:  -22.34 mT f=0.052  s2:  -16.44 mT f=0.225  s3:  -14.35 mT f=0.624  s4:  -14.68 mT f=0.000   (3.0 s)
+run 1835   6.000 T    0.163 K  [config.toml]  chi2r = 0.999   s1:  -37.40 mT f=0.131  s2:  -29.18 mT f=0.205  s3:  -24.74 mT f=0.465  s4:  -17.43 mT f=0.145   (6.4 s)
+run 1836   7.500 T    0.151 K  [config.toml]  chi2r = 1.010  AT LIMIT: lambda_Ag   s1:  -48.03 mT f=0.036  s2:  -43.73 mT f=0.055  s3:  -35.21 mT f=0.767  s4:  -14.37 mT f=0.081   (4.4 s)
+run 1837   8.000 T    0.151 K  [config.toml]  chi2r = 0.993  AT LIMIT: lambda_Ag   s1:  -52.41 mT f=0.039  s2:  -46.38 mT f=0.052  s3:  -38.90 mT f=0.741  s4:  -12.94 mT f=0.114   (4.6 s)
+run 1838   8.500 T    0.149 K  [config.toml]  chi2r = 0.994  AT LIMIT: lambda_Ag   s1:  -54.23 mT f=0.045  s2:  -48.06 mT f=0.063  s3:  -40.83 mT f=0.736  s4:  -12.93 mT f=0.115   (5.0 s)
+run 1839   9.000 T    0.139 K  [config.toml]  chi2r = 1.005  AT LIMIT: lambda_Ag   s1:  -55.75 mT f=0.043  s2:  -49.55 mT f=0.068  s3:  -42.09 mT f=0.721  s4:  -11.96 mT f=0.133   (4.2 s)
+run 1840   9.500 T    0.138 K  [config.toml]  chi2r = 1.007  AT LIMIT: lambda_Ag   s1:  -57.77 mT f=0.041  s2:  -51.51 mT f=0.070  s3:  -44.60 mT f=0.719  s4:  -12.33 mT f=0.151   (4.9 s)
+run 1841   8.500 T    2.000 K  [config.toml]  chi2r = 1.026  AT LIMIT: lambda_Ag   s1:  -54.90 mT f=0.028  s2:  -49.06 mT f=0.083  s3:  -40.29 mT f=0.746  s4:  -12.63 mT f=0.097   (4.6 s)
+run 1842   9.000 T    2.000 K  [config.toml]  chi2r = 1.008  AT LIMIT: lambda_Ag   s1:  -56.40 mT f=0.034  s2:  -50.50 mT f=0.065  s3:  -43.07 mT f=0.725  s4:  -12.90 mT f=0.141   (4.7 s)
+run 1843   9.500 T    2.000 K  [config.toml]  chi2r = 1.000   s1:  -57.99 mT f=0.045  s2:  -51.66 mT f=0.093  s3:  -43.35 mT f=0.673  s4:  -12.75 mT f=0.160   (5.5 s)
+run 1844   9.500 T    4.000 K  [config.toml]  chi2r = 0.987   s1:  -57.66 mT f=0.031  s2:  -52.15 mT f=0.112  s3:  -43.00 mT f=0.694  s4:  -12.27 mT f=0.134   (6.2 s)
+run 1845   9.500 T   10.000 K  [config.toml]  chi2r = 0.997  AT LIMIT: lambda_Ag   s1:  -52.94 mT f=0.026  s2:  -48.34 mT f=0.133  s3:  -38.77 mT f=0.661  s4:  -12.81 mT f=0.133   (7.3 s)
+run 1846   9.000 T   10.000 K  [config.toml]  chi2r = 0.993  AT LIMIT: lambda_Ag   s1:  -50.90 mT f=0.032  s2:  -46.14 mT f=0.110  s3:  -36.95 mT f=0.659  s4:  -13.24 mT f=0.141   (6.6 s)
+run 1847   8.500 T   10.000 K  [config.toml]  chi2r = 1.004  NOT VALID  AT LIMIT: lambda_Ag   s1:  -48.74 mT f=0.044  s2:  -43.88 mT f=0.087  s3:  -35.29 mT f=0.669  s4:  -13.25 mT f=0.137   (5.1 s)
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_fields_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_wtf_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_B0_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\unscaled_overlay_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\normalised_overlay_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\field_sets_re.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_fields_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_wtf_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_B0_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\unscaled_overlay_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\normalised_overlay_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\field_sets_power.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\overlay_time.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\rates.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\rates_T.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\gap.png
+saved C:\Users\TBrogan\strain-cell\Fitting_Code\RuCl3_HAL_9500\figures\rates_wtf.png
+
+=== Ag line of every run (B0 = header field; A f_Ag = Ag amplitude in asymmetry units)
+run 1830   0.010 T    90.0 mK:  B_Ag - B0 =   +8.57 +- 0.04 G ( +85679 ppm)   f_Ag = 0.273 +- 0.004   A = 0.205   A f_Ag = 0.0561   rate_Ag = 0.091 /us
+run 1831   0.010 T    0.500 K:  B_Ag - B0 =   +8.60 +- 0.04 G ( +85994 ppm)   f_Ag = 0.270 +- 0.004   A = 0.206   A f_Ag = 0.0555   rate_Ag = 0.087 /us
+run 1832   0.010 T    1.000 K:  B_Ag - B0 =   +8.71 +- 0.11 G ( +87122 ppm)   f_Ag = 0.275 +- 0.010   A = 0.206   A f_Ag = 0.0565   rate_Ag = 0.087 /us
+run 1834   3.000 T    0.160 K:  B_Ag - B0 =  +28.34 +- 0.15 G (   +945 ppm)   f_Ag = 0.099 +- 0.003   A = 0.310   A f_Ag = 0.0307   rate_Ag = 0.329 /us
+run 1835   6.000 T    0.163 K:  B_Ag - B0 =  +41.91 +- 0.52 G (   +698 ppm)   f_Ag = 0.054 +- 0.004   A = 0.358   A f_Ag = 0.0192   rate_Ag = 0.719 /us
+run 1833   7.000 T    0.161 K:  B_Ag - B0 =  +45.96 +- 1.21 G (   +657 ppm)   f_Ag = 0.079 +- 0.004   A = 0.344   A f_Ag = 0.0273   rate_Ag = 2.000 /us
+run 1836   7.500 T    0.151 K:  B_Ag - B0 =  +51.63 +- 1.65 G (   +688 ppm)   f_Ag = 0.062 +- 0.003   A = 0.343   A f_Ag = 0.0214   rate_Ag = 2.000 /us
+run 1837   8.000 T    0.151 K:  B_Ag - B0 =  +56.42 +- 2.00 G (   +705 ppm)   f_Ag = 0.054 +- 0.003   A = 0.346   A f_Ag = 0.0188   rate_Ag = 2.000 /us
+run 1838   8.500 T    0.149 K:  B_Ag - B0 =  +59.34 +- 2.88 G (   +698 ppm)   f_Ag = 0.041 +- 0.004   A = 0.340   A f_Ag = 0.0140   rate_Ag = 2.000 /us
+run 1841   8.500 T    2.000 K:  B_Ag - B0 =  +60.24 +- 2.72 G (   +709 ppm)   f_Ag = 0.045 +- 0.003   A = 0.347   A f_Ag = 0.0157   rate_Ag = 2.000 /us
+run 1847   8.500 T   10.000 K:  B_Ag - B0 =  +56.58 +- 1.79 G (   +666 ppm)   f_Ag = 0.063 +- 0.003   A = 0.348   A f_Ag = 0.0218   rate_Ag = 2.000 /us
+run 1839   9.000 T    0.139 K:  B_Ag - B0 =  +63.05 +- 3.47 G (   +701 ppm)   f_Ag = 0.034 +- 0.005   A = 0.345   A f_Ag = 0.0118   rate_Ag = 2.000 /us
+run 1842   9.000 T    2.000 K:  B_Ag - B0 =  +66.59 +- 2.86 G (   +740 ppm)   f_Ag = 0.035 +- 0.004   A = 0.349   A f_Ag = 0.0124   rate_Ag = 2.000 /us
+run 1846   9.000 T   10.000 K:  B_Ag - B0 =  +55.05 +- 1.69 G (   +612 ppm)   f_Ag = 0.059 +- 0.003   A = 0.349   A f_Ag = 0.0205   rate_Ag = 2.000 /us
+run 1840   9.500 T    0.138 K:  B_Ag - B0 =  +71.35 +- 4.80 G (   +751 ppm)   f_Ag = 0.019 +- 0.006   A = 0.344   A f_Ag = 0.0067   rate_Ag = 2.000 /us
+run 1843   9.500 T    2.000 K:  B_Ag - B0 =  +73.31 +- 2.53 G (   +772 ppm)   f_Ag = 0.029 +- 0.010   A = 0.341   A f_Ag = 0.0098   rate_Ag = 1.585 /us
+run 1844   9.500 T    4.000 K:  B_Ag - B0 =  +66.56 +- 2.34 G (   +701 ppm)   f_Ag = 0.030 +- 0.007   A = 0.339   A f_Ag = 0.0102   rate_Ag = 1.528 /us
+run 1845   9.500 T   10.000 K:  B_Ag - B0 =  +61.89 +- 2.35 G (   +651 ppm)   f_Ag = 0.047 +- 0.003   A = 0.347   A f_Ag = 0.0164   rate_Ag = 2.000 /us
+
+=== relaxation rates (us^-1) and relative widths (ppm of the line's field: rms for sigma, HWHM for lambda)
+run 1830   0.010 T    90.0 mK:  lambda_Ag =   0.091 +-  0.005 ( 9819 ppm, f = 0.273)   sigma_s1 =   5.601 +-  0.063 (404863 ppm, f = 0.727)
+run 1831   0.010 T    0.500 K:  lambda_Ag =   0.087 +-  0.005 ( 9405 ppm, f = 0.270)   sigma_s1 =   5.657 +-  0.064 (410275 ppm, f = 0.730)
+run 1832   0.010 T    1.000 K:  lambda_Ag =   0.087 +-  0.013 ( 9384 ppm, f = 0.275)   sigma_s1 =   5.652 +-  0.168 (409427 ppm, f = 0.725)
+run 1834   3.000 T    0.160 K:  lambda_Ag =   0.329 +-  0.019 (  129 ppm, f = 0.099)   sigma_s1 =   1.075 +-  0.069 (  423 ppm, f = 0.052)   sigma_s2 =   4.514 +-  0.256 ( 1775 ppm, f = 0.225)   sigma_s3 =   9.123 +-  0.193 ( 3585 ppm, f = 0.624)   sigma_s4 =   7.697 +-  1.987 ( 3025 ppm, f = 0.000) weak
+run 1835   6.000 T    0.163 K:  lambda_Ag =   0.719 +-  0.071 (  141 ppm, f = 0.054)   sigma_s1 =   2.082 +-  0.179 (  410 ppm, f = 0.131)   sigma_s2 =   3.879 +-  1.037 (  762 ppm, f = 0.205)   sigma_s3 =  13.497 +-  0.535 ( 2651 ppm, f = 0.465)   sigma_s4 =   3.261 +-  0.355 (  640 ppm, f = 0.145)
+run 1833   7.000 T    0.161 K:  lambda_Ag =   2.000 +-  0.000 (  335 ppm, f = 0.079) AT LIMIT   sigma_s1 =   1.373 +-  0.106 (  232 ppm, f = 0.070)   sigma_s2 =   0.840 +-  0.189 (  142 ppm, f = 0.020) weak   sigma_s3 =   9.326 +-  0.498 ( 1571 ppm, f = 0.738)   sigma_s4 =   3.592 +-  0.773 (  603 ppm, f = 0.093)
+run 1836   7.500 T    0.151 K:  lambda_Ag =   2.000 +-  0.000 (  313 ppm, f = 0.062) AT LIMIT   sigma_s1 =   1.413 +-  0.198 (  222 ppm, f = 0.036)   sigma_s2 =   2.671 +-  0.338 (  420 ppm, f = 0.055)   sigma_s3 =  10.281 +-  0.266 ( 1616 ppm, f = 0.767)   sigma_s4 =   3.968 +-  0.405 (  622 ppm, f = 0.081)
+run 1837   8.000 T    0.151 K:  lambda_Ag =   2.000 +-  0.000 (  293 ppm, f = 0.054) AT LIMIT   sigma_s1 =   1.399 +-  0.153 (  207 ppm, f = 0.039)   sigma_s2 =   2.316 +-  0.331 (  342 ppm, f = 0.052)   sigma_s3 =  10.525 +-  0.192 ( 1551 ppm, f = 0.741)   sigma_s4 =   4.611 +-  0.276 (  677 ppm, f = 0.114)
+run 1838   8.500 T    0.149 K:  lambda_Ag =   2.000 +-  0.000 (  276 ppm, f = 0.041) AT LIMIT   sigma_s1 =   1.421 +-  0.122 (  197 ppm, f = 0.045)   sigma_s2 =   2.195 +-  0.228 (  305 ppm, f = 0.063)   sigma_s3 =  10.972 +-  0.214 ( 1522 ppm, f = 0.736)   sigma_s4 =   5.167 +-  0.402 (  714 ppm, f = 0.115)
+run 1841   8.500 T    2.000 K:  lambda_Ag =   2.000 +-  0.000 (  276 ppm, f = 0.045) AT LIMIT   sigma_s1 =   1.173 +-  0.204 (  163 ppm, f = 0.028)   sigma_s2 =   2.919 +-  0.306 (  405 ppm, f = 0.083)   sigma_s3 =  11.465 +-  0.202 ( 1590 ppm, f = 0.746)   sigma_s4 =   4.266 +-  0.288 (  590 ppm, f = 0.097)
+run 1847   8.500 T   10.000 K:  lambda_Ag =   2.000 +-  0.001 (  276 ppm, f = 0.063) AT LIMIT   sigma_s1 =   1.181 +-  0.110 (  164 ppm, f = 0.044)   sigma_s2 =   2.326 +-  0.232 (  323 ppm, f = 0.087)   sigma_s3 =   9.441 +-  0.194 ( 1309 ppm, f = 0.669)   sigma_s4 =   4.153 +-  0.203 (  574 ppm, f = 0.137)
+run 1839   9.000 T    0.139 K:  lambda_Ag =   2.000 +-  0.000 (  261 ppm, f = 0.034) AT LIMIT   sigma_s1 =   1.499 +-  0.136 (  197 ppm, f = 0.043)   sigma_s2 =   2.405 +-  0.312 (  315 ppm, f = 0.068)   sigma_s3 =  11.157 +-  0.236 ( 1462 ppm, f = 0.721)   sigma_s4 =   5.311 +-  0.459 (  693 ppm, f = 0.133)
+run 1842   9.000 T    2.000 K:  lambda_Ag =   2.000 +-  0.001 (  261 ppm, f = 0.035) AT LIMIT   sigma_s1 =   1.169 +-  0.120 (  153 ppm, f = 0.034)   sigma_s2 =   2.307 +-  0.223 (  302 ppm, f = 0.065)   sigma_s3 =  11.076 +-  0.203 ( 1451 ppm, f = 0.725)   sigma_s4 =   5.449 +-  0.333 (  711 ppm, f = 0.141)
+run 1846   9.000 T   10.000 K:  lambda_Ag =   2.000 +-  0.002 (  261 ppm, f = 0.059) AT LIMIT   sigma_s1 =   1.028 +-  0.126 (  135 ppm, f = 0.032)   sigma_s2 =   2.588 +-  0.258 (  339 ppm, f = 0.110)   sigma_s3 =   9.863 +-  0.186 ( 1291 ppm, f = 0.659)   sigma_s4 =   4.207 +-  0.191 (  549 ppm, f = 0.141)
+run 1840   9.500 T    0.138 K:  lambda_Ag =   2.000 +-  0.027 (  247 ppm, f = 0.019) AT LIMIT   sigma_s1 =   1.282 +-  0.108 (  159 ppm, f = 0.041)   sigma_s2 =   2.267 +-  0.215 (  282 ppm, f = 0.070)   sigma_s3 =  11.249 +-  0.219 ( 1396 ppm, f = 0.719)   sigma_s4 =   5.956 +-  0.455 (  737 ppm, f = 0.151)
+run 1843   9.500 T    2.000 K:  lambda_Ag =   1.585 +-  0.643 (  196 ppm, f = 0.029)   sigma_s1 =   1.335 +-  0.113 (  166 ppm, f = 0.045)   sigma_s2 =   2.675 +-  0.240 (  332 ppm, f = 0.093)   sigma_s3 =  11.064 +-  0.259 ( 1373 ppm, f = 0.673)   sigma_s4 =   5.754 +-  0.506 (  712 ppm, f = 0.160)
+run 1844   9.500 T    4.000 K:  lambda_Ag =   1.528 +-  0.468 (  189 ppm, f = 0.030)   sigma_s1 =   1.112 +-  0.132 (  138 ppm, f = 0.031)   sigma_s2 =   2.786 +-  0.240 (  346 ppm, f = 0.112)   sigma_s3 =  11.445 +-  0.218 ( 1420 ppm, f = 0.694)   sigma_s4 =   4.986 +-  0.331 (  617 ppm, f = 0.134)
+run 1845   9.500 T   10.000 K:  lambda_Ag =   2.000 +-  0.002 (  247 ppm, f = 0.047) AT LIMIT   sigma_s1 =   0.996 +-  0.132 (  124 ppm, f = 0.026)   sigma_s2 =   2.964 +-  0.189 (  368 ppm, f = 0.133)   sigma_s3 =  11.020 +-  0.209 ( 1367 ppm, f = 0.661)   sigma_s4 =   4.053 +-  0.190 (  501 ppm, f = 0.133)
+
+=== spin gap: static width at base temperature (whole sample line, mixture of the fitted lines)
+run 1834   3.000 T    0.160 K:  rms =  8.097 +- 0.104 us^-1  =   3183 +- 41 ppm   mean K =   -5106 +- 19 ppm
+run 1835   6.000 T    0.163 K:  rms = 10.874 +- 0.241 us^-1  =   2136 +- 47 ppm   mean K =   -4386 +- 57 ppm
+run 1833   7.000 T    0.161 K:  rms =  9.965 +- 0.149 us^-1  =   1678 +- 25 ppm   mean K =   -4478 +- 29 ppm
+run 1836   7.500 T    0.151 K:  rms = 11.067 +- 0.093 us^-1  =   1739 +- 15 ppm   mean K =   -4585 +- 30 ppm
+run 1837   8.000 T    0.151 K:  rms = 12.366 +- 0.098 us^-1  =   1822 +- 14 ppm   mean K =   -4590 +- 31 ppm
+run 1838   8.500 T    0.149 K:  rms = 12.981 +- 0.127 us^-1  =   1800 +- 18 ppm   mean K =   -4538 +- 36 ppm
+run 1839   9.000 T    0.139 K:  rms = 13.794 +- 0.165 us^-1  =   1806 +- 22 ppm   mean K =   -4339 +- 39 ppm
+run 1840   9.500 T    0.138 K:  rms = 14.549 +- 0.184 us^-1  =   1805 +- 23 ppm   mean K =   -4277 +- 53 ppm
+
+=== spin gap: each run refitted with its field's base-temperature shape frozen, x lambda_x (us^-1) extra, s = shift/width scale
+    dchi2 = chi2(frozen shape) - chi2(free full model): >> dndf means the shape changed beyond that
+run 1838 (base 1838)   8.500 T   0.149 K:  x =  +0.0104 +- 0.0831 (95 % upper limit 0.147)   s = 0.99998 +- 0.00179   shift   +0.0 +- 5.0 ppm   f_Ag = 0.041   chi2/ndf = 0.9931   dchi2 =    -0.0 for -11 fewer parameters
+run 1841 (base 1838)   8.500 T   2.000 K:  x =  +0.2249 +- 0.0959 (95 % upper limit 0.383)   s = 1.00837 +- 0.00497   shift  +42.9 +- 29.4 ppm   f_Ag = 0.037   chi2/ndf = 1.0260   dchi2 =   +18.5 for -10 fewer parameters
+run 1847 (base 1838)   8.500 T  10.000 K:  x =  -0.0429 +- 0.0712 (95 % upper limit 0.117)   s = 0.89230 +- 0.00363   shift  -73.6 +- 22.1 ppm   f_Ag = 0.047   chi2/ndf = 1.0181   dchi2 =  +265.3 for -10 fewer parameters
+run 1839 (base 1839)   9.000 T   0.139 K:  x =  +0.0242 +- 0.0894 (95 % upper limit 0.171)   s = 0.99993 +- 0.00188   shift   +0.0 +- 5.0 ppm   f_Ag = 0.034   chi2/ndf = 1.0041   dchi2 =    -0.1 for -11 fewer parameters
+run 1842 (base 1839)   9.000 T   2.000 K:  x =  -0.0238 +- 0.0918 (95 % upper limit 0.151)   s = 1.00407 +- 0.00455   shift   -1.0 +- 26.3 ppm   f_Ag = 0.034   chi2/ndf = 1.0079   dchi2 =   +17.7 for -10 fewer parameters
+run 1846 (base 1839)   9.000 T  10.000 K:  x =  -0.0995 +- 0.0736 (95 % upper limit 0.121)   s = 0.89160 +- 0.00428   shift -218.7 +- 26.3 ppm   f_Ag = 0.038   chi2/ndf = 1.0100   dchi2 =  +344.5 for -10 fewer parameters
+run 1840 (base 1840)   9.500 T   0.138 K:  x =  +0.0051 +- 0.0758 (95 % upper limit 0.130)   s = 0.99998 +- 0.00157   shift   +0.0 +- 5.0 ppm   f_Ag = 0.019   chi2/ndf = 1.0067   dchi2 =    -0.0 for -11 fewer parameters
+run 1843 (base 1840)   9.500 T   2.000 K:  x =  -0.0734 +- 0.0734 (95 % upper limit 0.121)   s = 0.99625 +- 0.00463   shift  -11.0 +- 26.6 ppm   f_Ag = 0.027   chi2/ndf = 1.0014   dchi2 =   +43.0 for -10 fewer parameters
+run 1844 (base 1840)   9.500 T   4.000 K:  x =  -0.1002 +- 0.0691 (95 % upper limit 0.114)   s = 0.98760 +- 0.00452   shift  -97.5 +- 26.1 ppm   f_Ag = 0.026   chi2/ndf = 0.9913   dchi2 =   +88.2 for -10 fewer parameters
+run 1845 (base 1840)   9.500 T  10.000 K:  x =  +0.0652 +- 0.0692 (95 % upper limit 0.179)   s = 0.89605 +- 0.00465   shift -247.4 +- 27.9 ppm   f_Ag = 0.027   chi2/ndf = 1.0153   dchi2 =  +386.0 for -10 fewer parameters
+
+    extra relaxation x vs T and B: model comparison (points above base temperature only)
+      null           chi2 =   11.75 / ndf 7   
+      power law      chi2 =     inf / ndf 5   C = inf +- nan  n = 0.5672 +- nan  (fit not converged / unconstrained)
+      activated      chi2 =   11.75 / ndf 5   C = 0.0006203 +- 5.2e+04  Delta = 197.1 +- 1.1e+02  (C = 0: no signal, shape parameter undetermined)
+      act. Delta(B)  chi2 =   11.75 / ndf 5   C = 0.003651 +- 1.4e+02  a = 99.97 +- 82  (C = 0: no signal, shape parameter undetermined)
+
+    magnetisation loss 1 - s vs T and B: model comparison (points above base temperature only)
+      null           chi2 = 2032.10 / ndf 7   
+      power law      chi2 =    6.69 / ndf 5   C = 0.0002287 +- 0.00024  n = 2.67 +- 0.45
+      activated      chi2 =    5.11 / ndf 5   C = 0.4627 +- 0.11  Delta = 14.65 +- 2.4
+      act. Delta(B)  chi2 =   78.59 / ndf 5   C = 0.2017 +- 0.0097  a = 4.253 +- 0.27
+done in 102 s

@@ -15,7 +15,8 @@ DEFAULTS = {
                   "bkg_first_bin": 500, "bkg_gap_bins": 1000},
     "rrf": {"freq_MHz": "auto", "offset_ppm": 0.0, "pack_ns": 1.0},
     "phases": {"fallback": "self", "match_tol_T": 0.05},
-    "fft": {"apodization": "medium", "pad_pow2": 17, "range_mT": [-60.0, 60.0]},
+    "fft": {"apodization": "medium", "pad_pow2": 17, "range_mT": [-60.0, 60.0], "grid_step_ppm": 0.0,
+            "grid_range_pct": [-3.0, 3.0]},
     "fit": {"minos": False, "ag_search_mT": 2.0, "peak_search_ppm": 30000.0, "two_stage": True},
     "model": {"reference": "Ag", "A": 0.25, "phi": "auto", "nu_ref": "auto", "component": []},
 }

@@ -28,8 +28,9 @@ Outputs (figures/)
     overlay_time.png            Re of the signal in the frame rotating with each run's Ag line (phase removed),
                                 data points and fit, early times: high field on top, weak TF below
     rates.png                   every fitted relaxation rate (lambda_Ag, sigma_s1, ...) of the base-temperature high-field
-                                runs against B0 (RATE_X): rate, relative width rate / (2 pi nu) in ppm, fraction; open =
-                                at a bound or line too weak (RATE_MIN_FRAC); bottom: static rms width of the whole sample
+                                runs against B0 (RATE_X): one row per line, each on its own y axis, rate (left) and
+                                relative width rate / (2 pi nu) in ppm (right); then the fractions; open = at a bound
+                                or line too weak (RATE_MIN_FRAC); bottom: static rms width of the whole sample
                                 line. rates_wtf.png: the same for weak TF against T. Printed as a table at the end too
     rates_T.png                 the same against T for the fields measured at more than one temperature, one curve per
                                 field; bottom: the extra relaxation of the spin-gap analysis with the gap-model curves
@@ -101,7 +102,7 @@ from hal9500.config import load_config          # noqa: E402
 from hal9500.fft import spectrum                 # noqa: E402
 from hal9500.io import find_run_file, load_run  # noqa: E402
 from hal9500.model import TFModel               # noqa: E402
-from hal9500.pipeline import analyse            # noqa: E402
+from hal9500.pipeline import analyse, on_grid   # noqa: E402
 from hal9500.plots import fmt_T, quicklook_figure  # noqa: E402
 from hal9500.table import make_row, upsert      # noqa: E402
 
@@ -252,8 +253,9 @@ def ag_mask(an):
     p = [r.values[n] for n in m.names]
     z_ag = m.components(p, d.t, d.nu_rrf, d.n_pack, d.bin_us, d.image)[m.comp_names().index(m.ref)]
     fc = an.cfg["fft"]
-    a = np.abs(spectrum(d.t, z_ag, d.nu_rrf, d.B0, fc["apodization"], fc["pad_pow2"], r.values["phi"], d.pack_us).F)
-    return a > AG_MASK_FRAC * a.max()
+    sp = spectrum(d.t, z_ag, d.nu_rrf, d.B0, fc["apodization"], fc["pad_pow2"], r.values["phi"], d.pack_us)
+    a = np.abs(on_grid(sp, d, an.cfg).F)          # same grid as an.spec (common B/B0 - 1 grid if configured)
+    return a > AG_MASK_FRAC * np.nanmax(a)
 
 
 def plot_B0_panel(ax, ans, kind, rng, sample_scale):
@@ -269,7 +271,7 @@ def plot_B0_panel(ax, ans, kind, rng, sample_scale):
             x, y = sp.dB_mT * 10.0, y_of(sp, kind, A)
             k = (x >= rng[0]) & (x <= rng[1])
             ax.plot(x[k], y[k], ls=ls, lw=lw, alpha=al, color=c)
-            kk = k & keep if sample_scale else k
+            kk = (k & keep if sample_scale else k) & np.isfinite(y)
             if kk.any():
                 lo, hi = min(lo, y[kk].min()), max(hi, y[kk].max())
         ax.axvline(off * 10.0, color=c, lw=0.9, ls=":")
@@ -467,69 +469,83 @@ def rate_table(ans):
 
 
 def plot_rates(ans, path, x="B0", extra_panel=None, extra_title=""):
-    """Every fitted relaxation rate against the header field (x = "B0") or the temperature (x = "T"): the rate itself,
-    the relative width rate / (2 pi nu) in ppm, and the line's fraction (says whether its rate means anything).
-    Open markers: rate at a bound or line weaker than RATE_MIN_FRAC. With x = "T", one curve per field.
-    extra_panel(ax): draws a fourth panel on the same x axis (static width at base T, or the extra relaxation vs T)."""
+    """Every fitted relaxation rate against the header field (x = "B0") or the temperature (x = "T"). One row per line,
+    each on its own y axis: left the rate itself, right the relative width rate / (2 pi nu) in ppm; below, the
+    fractions of every line (says whether a rate means anything). Open markers: rate at a bound or line weaker than
+    RATE_MIN_FRAC. With x = "T", one curve per field (marker and line style = field).
+    extra_panel(ax): draws one more full-width panel on the same x axis (static width at base T, or the extra
+    relaxation vs T)."""
     if not ans:
         return
     xv = (lambda a: a.data.B0) if x == "B0" else (lambda a: a.data.T or np.nan)      # noqa: E731
     group = (lambda a: "") if x == "B0" else (lambda a: f", {a.data.B0:g} T")         # noqa: E731
     names = ans[0].model.comp_names()
-    n_pan = 4 if extra_panel else 3
-    fig, axes = plt.subplots(n_pan, 1, figsize=(10, 10 + 3.2 * (n_pan - 3)), layout="constrained", sharex=True,
-                             gridspec_kw={"height_ratios": [1.2, 1.2, 0.8] + [1.2] * (n_pan - 3)})
+    nc = len(names)
+    heights = [1.0] * nc + [1.1] + ([1.6] if extra_panel else [])
+    fig = plt.figure(figsize=(12, 2.0 * nc + 2.6 + (3.4 if extra_panel else 0)), layout="constrained")
+    gs = fig.add_gridspec(len(heights), 2, height_ratios=heights)
+    ax_r = [fig.add_subplot(gs[j, 0]) for j in range(nc)]
+    ax_w = [fig.add_subplot(gs[j, 1], sharex=ax_r[0]) for j in range(nc)]
+    ax_f = fig.add_subplot(gs[nc, :])
+    ax_x = fig.add_subplot(gs[nc + 1, :]) if extra_panel else None
+    for ax in ax_r[1:]:
+        ax.sharex(ax_r[0])
     markers = "osD^v<>p"
     groups = sorted({group(a) for a in ans}, key=lambda g: float(g.strip(", T") or 0))
     styles = ["-", "--", ":", "-."]
     for j, c in enumerate(names):
+        col = f"C{j}"
         for gi, g in enumerate(groups):
             sel = sorted((a for a in ans if group(a) == g), key=xv)
             rows = [next(row for row in rate_rows(a) if row[0] == c) for a in sel]
             X = np.array([xv(a) for a in sel])
             ok = np.array([not row[7] for row in rows])
-            col = f"C{j}"
-            rn = rows[0][1]
             # against B0: marker = line (component); against T: marker and line style = field, colour = component
             mk = markers[j % len(markers)] if x == "B0" else markers[gi % len(markers)]
             ls = "-" if x == "B0" else styles[gi % len(styles)]
-            lab = f"{c}: {rn} ({'rms' if rn.startswith('sigma') else 'HWHM'})" if gi == 0 else None
-            for ax, iv, ie in ((axes[0], 2, 3), (axes[1], 4, 5)):
+            for ax, iv, ie in ((ax_r[j], 2, 3), (ax_w[j], 4, 5)):
                 v = np.array([row[iv] for row in rows])
                 e = np.array([row[ie] for row in rows])
                 ax.plot(X, v, ls, color=col, lw=0.8, alpha=0.6)
-                ax.errorbar(X[ok], v[ok], e[ok], fmt=mk, color=col, ms=6, capsize=3,
-                            label=lab if ax is axes[0] else None)
+                ax.errorbar(X[ok], v[ok], e[ok], fmt=mk, color=col, ms=6, capsize=3)
                 ax.plot(X[~ok], v[~ok], mk, color=col, ms=7, mfc="none")
             f = np.array([row[6] for row in rows])
-            axes[2].plot(X, f, mk + ls, color=col, ms=5, lw=0.8)
-            for xx, v, row in zip(X, [row[2] for row in rows], rows):
-                if row[7]:
-                    axes[0].annotate(row[7], (xx, v), textcoords="offset points", xytext=(5, 3), fontsize=7,
-                                     color=col)
+            ax_f.plot(X, f, mk + ls, color=col, ms=5, lw=0.8, label=c if gi == 0 else None)
+        rn = next(row[1] for row in rate_rows(ans[0]) if row[0] == c)
+        kind = "rms" if rn.startswith("sigma") else "HWHM"
+        ax_r[j].set_ylabel(f"{rn}\n" + r"($\mu$s$^{-1}$)", fontsize=8.5)
+        ax_w[j].set_ylabel(f"{kind} (ppm)", fontsize=8.5)
+        ax_r[j].set_title(f"{c}: {rn} ({kind})", fontsize=9, loc="left", color=col)
+        ax_w[j].set_title(f"{c}: {rn} / (2 pi nu)", fontsize=9, loc="left", color=col)
     if x == "T":
-        axes[1].legend(handles=[Line2D([], [], color="0.3", marker=markers[gi % len(markers)],
+        ax_r[0].legend(handles=[Line2D([], [], color="0.3", marker=markers[gi % len(markers)],
                                        ls=styles[gi % len(styles)], label=g.strip(", "))
-                                for gi, g in enumerate(groups)], fontsize=8, frameon=False, loc="upper left")
-    axes[0].set_ylabel(r"rate ($\mu$s$^{-1}$)")
-    axes[0].set_title("fitted relaxation rates (open: at a bound or line weaker than "
-                      f"{RATE_MIN_FRAC:g}: value meaningless)", fontsize=9.5, loc="left")
-    axes[0].legend(fontsize=8, frameon=False, ncol=2)
-    axes[1].set_ylabel("relative width (ppm of the line's field)")
-    axes[1].set_title(r"rate / ($2\pi\nu$): flat if the width scales with the field", fontsize=9.5, loc="left")
-    axes[1].set_yscale("log")
-    axes[2].set_ylabel("fraction f")
-    axes[2].axhline(RATE_MIN_FRAC, color="0.6", lw=0.8, ls=":")
-    if extra_panel:
-        extra_panel(axes[3])
-        axes[3].set_title(extra_title, fontsize=9.5, loc="left")
-    axes[-1].set_xlabel("B0 (T), header field" if x == "B0" else "T (K)")
+                                for gi, g in enumerate(groups)], fontsize=8, frameon=False, ncol=len(groups),
+                       loc="best")
+    ax_f.set_ylabel("fraction f")
+    ax_f.axhline(RATE_MIN_FRAC, color="0.6", lw=0.8, ls=":")
+    ax_f.legend(fontsize=8, frameon=False, ncol=nc, loc="best")
+    ax_f.sharex(ax_r[0])
+    bottom = [ax_f]
+    if ax_x is not None:
+        ax_x.sharex(ax_r[0])
+        extra_panel(ax_x)
+        ax_x.set_title(extra_title, fontsize=9.5, loc="left")
+        bottom.append(ax_x)
+    xlab = "B0 (T), header field" if x == "B0" else "T (K)"
+    bottom[-1].set_xlabel(xlab)
+    ax_r[-1].set_xlabel(xlab, fontsize=8.5)
+    ax_w[-1].set_xlabel(xlab, fontsize=8.5)
     if x == "T":
-        axes[-1].set_xscale("log")
-    for ax in axes:
+        ax_r[0].set_xscale("log")
+    for ax in ax_r + ax_w + bottom:
         ax.grid(alpha=0.3)
     what = "base temperature (coldest run at each field)" if x == "B0" else "against temperature, one curve per field"
-    fig.suptitle(f"alpha-RuCl3, HAL-9500: relaxation rates of every line, {what}", fontsize=11)
+    fig.suptitle(f"alpha-RuCl3, HAL-9500: relaxation rates of every line, {what}\n"
+                 "every line on its own y axis; left: fitted rate; right: relative width rate / (2 pi nu), ppm of the "
+                 "line's own field (flat if the width scales with the field)\n"
+                 f"open markers: rate at a bound or line weaker than f = {RATE_MIN_FRAC:g}, value meaningless",
+                 fontsize=10)
     save(fig, path)
 
 

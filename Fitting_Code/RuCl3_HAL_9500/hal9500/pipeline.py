@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from . import GAMMA_MU
 from .config import phases_for_field
-from .fft import Spectrum, peak_near, spectrum
+from .fft import Spectrum, peak_near, resample, spectrum
 from .fit import FitResult, fit_run, params_from_values, start_params, wrap_deg
 from .io import Run, find_run_file, load_run
 from .model import TFModel
@@ -96,7 +96,17 @@ def spectra(data: RRFData, model: TFModel, result: FitResult | None, cfg):
     if result:
         zm = model(p, data.t, data.nu_rrf, data.n_pack, data.bin_us, data.image)
         sf = spectrum(data.t, zm, data.nu_rrf, data.B0, fc["apodization"], fc["pad_pow2"], phi, data.pack_us)
-    return sp, sf
+    return on_grid(sp, data, cfg), (on_grid(sf, data, cfg) if sf is not None else None)
+
+
+def on_grid(sp: Spectrum, data: RRFData, cfg) -> Spectrum:
+    """sp on the common B/B0 - 1 grid of [fft] grid_step_ppm / grid_range_pct (fft.resample), so every run has the
+    same number of points at the same x; unchanged when grid_step_ppm <= 0 (native FFT grid).
+    For an exact grid without interpolation in future, see the 'Future alternative' note in fft.resample."""
+    fc = cfg["fft"]
+    if fc.get("grid_step_ppm", 0) <= 0:
+        return sp
+    return resample(sp, data.B0, data.nu_rrf, fc["grid_step_ppm"], fc["grid_range_pct"])
 
 
 def analyse(run_or_path, cfg: dict, model: TFModel | None = None, phases=None, minos=None,

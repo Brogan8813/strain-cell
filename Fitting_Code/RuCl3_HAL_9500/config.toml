@@ -42,6 +42,10 @@ match_tol_T = 0.05                 # stored field key must be within this of the
 apodization = "medium"             # none / weak / medium / strong: Gaussian filter, sigma = T/2, T/3, T/5
 pad_pow2 = 17                      # zero padding to 2**pad_pow2 points
 range_mT = [-60.0, 60.0]           # B - B0 window plotted
+grid_step_ppm = 5.0                # > 0: every spectrum interpolated onto one common B/B0 - 1 grid (this step, anchored
+                                   # at B = B0), so all runs have the same points; 0 = native FFT grid (spacing
+                                   # 1/(2**pad_pow2 * pack) = 7.5-7.7 ppm, pack changes with field). See fft.resample
+grid_range_pct = [-3.0, 3.0]       # B/B0 - 1 range (%) of that grid (+-60 mT at 3 T is +-2 %): 12001 points at 5 ppm
 
 [fit]
 minos = false                      # MINOS errors (slower); Hesse errors otherwise
